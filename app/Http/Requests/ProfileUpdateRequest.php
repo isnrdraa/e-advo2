@@ -20,4 +20,11 @@ class ProfileUpdateRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'Nama mahasiswa wajib diisi.',
+        ];
+    }
 }

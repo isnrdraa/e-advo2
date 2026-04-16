@@ -49,7 +49,7 @@ class UserController extends Controller
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'regex:/^[0-9]{6,}@student\\.uksw\\.edu$/', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::defaults()],
             'is_active' => ['nullable', 'boolean'],
-        ]);
+        ], $this->userValidationMessages());
 
         if ($validated['email'] !== "{$validated['nim']}@student.uksw.edu") {
             return back()
@@ -85,7 +85,7 @@ class UserController extends Controller
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'regex:/^[0-9]{6,}@student\\.uksw\\.edu$/', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => ['nullable', 'confirmed', Password::defaults()],
             'is_active' => ['nullable', 'boolean'],
-        ]);
+        ], $this->userValidationMessages());
 
         if ($validated['email'] !== "{$validated['nim']}@student.uksw.edu") {
             return back()
@@ -187,5 +187,21 @@ class UserController extends Controller
         });
 
         return back()->with('status', 'Ketua berhasil diturunkan.');
+    }
+
+    private function userValidationMessages(): array
+    {
+        return [
+            'nim.required' => 'NIM wajib diisi.',
+            'nim.regex' => 'NIM hanya boleh berisi angka.',
+            'nim.unique' => 'NIM ini sudah terdaftar.',
+            'name.required' => 'Nama mahasiswa wajib diisi.',
+            'email.required' => 'Email student wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.regex' => 'Email harus berbentuk angka@student.uksw.edu dengan minimal 6 digit sebelum @.',
+            'email.unique' => 'Email ini sudah terdaftar.',
+            'password.required' => 'Password wajib diisi.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+        ];
     }
 }

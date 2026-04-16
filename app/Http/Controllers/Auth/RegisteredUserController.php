@@ -44,6 +44,16 @@ class RegisteredUserController extends Controller
                 'regex:/^[0-9]{6,}@student\\.uksw\\.edu$/',
             ],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+        ], [
+            'nim.required' => 'NIM wajib diisi.',
+            'nim.regex' => 'NIM hanya boleh berisi angka.',
+            'nim.unique' => 'NIM ini sudah terdaftar.',
+            'email.required' => 'Email student wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.regex' => 'Email harus berbentuk angka@student.uksw.edu dengan minimal 6 digit sebelum @.',
+            'email.unique' => 'Email ini sudah terdaftar.',
+            'password.required' => 'Password wajib diisi.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
         if ($validated['email'] !== "{$validated['nim']}@student.uksw.edu") {
