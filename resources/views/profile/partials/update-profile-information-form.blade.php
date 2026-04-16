@@ -1,70 +1,78 @@
 <section>
-    <header>
-        <h2 class="text-lg font-medium text-gray-900">
-            {{ __('Profile Information') }}
-        </h2>
-
-        <p class="mt-1 text-sm text-gray-600">
-            {{ __("Update your account's profile information and email address.") }}
-        </p>
-    </header>
+    <div class="mb-5">
+        <h2 class="panel-title">Informasi Profil</h2>
+        <p class="panel-subtitle">Perbarui informasi akun dan ID login numerik Anda.</p>
+    </div>
 
     <form id="send-verification" method="post" action="{{ route('verification.send') }}">
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6">
+    <form method="post" action="{{ route('profile.update') }}" class="space-y-5">
         @csrf
         @method('patch')
 
         <div>
-            <x-input-label for="nim" :value="__('NIM')" />
-            <x-text-input id="nim" name="nim" type="text" class="mt-1 block w-full" :value="old('nim', $user->nim)" required autofocus autocomplete="username" />
-            <x-input-error class="mt-2" :messages="$errors->get('nim')" />
+            <label class="form-label" for="nim">NIM</label>
+            <input id="nim" name="nim" type="text" class="form-input" value="{{ old('nim', $user->nim) }}" required autofocus autocomplete="username" />
+            @if ($errors->get('nim'))
+                <ul class="mt-2 space-y-1 text-sm text-rose-600">
+                    @foreach ($errors->get('nim') as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            @endif
         </div>
 
         <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $user->name)" required autocomplete="name" />
-            <x-input-error class="mt-2" :messages="$errors->get('name')" />
+            <label class="form-label" for="name">Nama Lengkap</label>
+            <input id="name" name="name" type="text" class="form-input" value="{{ old('name', $user->name) }}" required autocomplete="name" />
+            @if ($errors->get('name'))
+                <ul class="mt-2 space-y-1 text-sm text-rose-600">
+                    @foreach ($errors->get('name') as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            @endif
         </div>
 
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $user->email)" required autocomplete="username" />
-            <x-input-error class="mt-2" :messages="$errors->get('email')" />
-            <p class="mt-2 text-xs text-slate-500">Gunakan email mahasiswa UKSW dengan domain `@student.uksw.edu`.</p>
+            <label class="form-label" for="email">ID Akun</label>
+            <input id="email" name="email" type="text" class="form-input" value="{{ old('email', $user->email) }}" required autocomplete="username" inputmode="numeric" />
+            <p class="mt-1.5 text-xs text-slate-400">ID akun hanya boleh berupa angka.</p>
+            @if ($errors->get('email'))
+                <ul class="mt-2 space-y-1 text-sm text-rose-600">
+                    @foreach ($errors->get('email') as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            @endif
 
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
-                <div>
-                    <p class="text-sm mt-2 text-gray-800">
-                        {{ __('Your email address is unverified.') }}
-
-                        <button form="send-verification" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                            {{ __('Click here to re-send the verification email.') }}
-                        </button>
-                    </p>
+                <div class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+                    ID akun belum diverifikasi.
+                    <button form="send-verification" class="ml-1 font-semibold underline underline-offset-2 hover:text-amber-900">
+                        Kirim ulang verifikasi
+                    </button>
 
                     @if (session('status') === 'verification-link-sent')
-                        <p class="mt-2 font-medium text-sm text-green-600">
-                            {{ __('A new verification link has been sent to your email address.') }}
-                        </p>
+                        <p class="mt-2 font-semibold text-emerald-700">Link verifikasi telah dikirim ke akun Anda.</p>
                     @endif
                 </div>
             @endif
         </div>
 
-        <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
+        <div class="flex items-center gap-4 border-t border-slate-100 pt-4">
+            <button type="submit" class="button button-primary">Simpan Perubahan</button>
 
             @if (session('status') === 'profile-updated')
-                <p
+                <span
                     x-data="{ show: true }"
                     x-show="show"
                     x-transition
                     x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600"
-                >{{ __('Saved.') }}</p>
+                    class="text-sm font-medium text-blue-600"
+                >Tersimpan!</span>
             @endif
         </div>
     </form>

@@ -11,26 +11,26 @@ use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
-it('rejects registration for non student uksw email domains', function () {
+it('rejects registration when account id contains non numeric characters', function () {
     Role::query()->create(['code' => 'student', 'name' => 'Mahasiswa']);
 
     $response = $this->post('/register', [
         'nim' => '2300099999',
-        'name' => 'Outside Domain',
-        'email' => 'user@gmail.com',
+        'name' => 'Invalid Account',
+        'email' => 'user672022708',
         'password' => 'Password123!',
         'password_confirmation' => 'Password123!',
     ]);
 
     $response->assertSessionHasErrors('email');
-    expect(User::query()->where('email', 'user@gmail.com')->exists())->toBeFalse();
+    expect(User::query()->where('email', 'user672022708')->exists())->toBeFalse();
 });
 
 it('allows a chair to reassign a report to another active pic', function () {
     $this->seed(DatabaseSeeder::class);
 
-    $chair = User::query()->where('email', 'ketua@eadvo.test')->firstOrFail();
-    $picTwo = User::query()->where('email', 'pic2@eadvo.test')->firstOrFail();
+    $chair = User::query()->where('email', '100000002')->firstOrFail();
+    $picTwo = User::query()->where('email', '100000004')->firstOrFail();
     $report = Report::query()->where('report_number', 'ADV-2026-0001')->firstOrFail();
 
     $response = $this->actingAs($chair)->patch(route('reports.assignment.update', $report), [
@@ -44,8 +44,8 @@ it('allows a chair to reassign a report to another active pic', function () {
 it('blocks deactivating a pic who still has active reports', function () {
     $this->seed(DatabaseSeeder::class);
 
-    $chair = User::query()->where('email', 'ketua@eadvo.test')->firstOrFail();
-    $picOne = User::query()->where('email', 'pic1@eadvo.test')->firstOrFail();
+    $chair = User::query()->where('email', '100000002')->firstOrFail();
+    $picOne = User::query()->where('email', '100000003')->firstOrFail();
     $committeeMember = AdvocacyCommitteeMember::query()
         ->where('user_id', $picOne->id)
         ->where('member_type', 'pic')
@@ -62,7 +62,7 @@ it('blocks deactivating a pic who still has active reports', function () {
 it('lets the assigned pic move a report from baru to diproses and then selesai', function () {
     $this->seed(DatabaseSeeder::class);
 
-    $picOne = User::query()->where('email', 'pic1@eadvo.test')->firstOrFail();
+    $picOne = User::query()->where('email', '100000003')->firstOrFail();
     $report = Report::query()->where('report_number', 'ADV-2026-0001')->firstOrFail();
 
     $report->update([
@@ -91,7 +91,7 @@ it('lets the uploader delete a saved report attachment while the report is still
     Storage::fake('public');
     $this->seed(DatabaseSeeder::class);
 
-    $student = User::query()->where('email', 'mahasiswa@eadvo.test')->firstOrFail();
+    $student = User::query()->where('email', '672022708')->firstOrFail();
     $report = Report::query()->where('report_number', 'ADV-2026-0001')->firstOrFail();
 
     $this->actingAs($student)->post(route('reports.store'), [
@@ -114,4 +114,54 @@ it('lets the uploader delete a saved report attachment while the report is still
 
     expect($createdReport->attachments()->count())->toBe(0);
     Storage::disk('public')->assertMissing($attachment->file_path);
+});
+
+it('allows a superadmin to promote and demote the active chair', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $superadmin = User::query()->where('email', '100000001')->firstOrFail();
+    $candidate = User::query()->where('email', '100000004')->firstOrFail();
+
+    $this->actingAs($superadmin)
+        ->post(route('users.promote-chair', $candidate))
+        ->assertRedirect(route('users.index'));
+
+    expect($candidate->fresh()->isChair())->toBeTrue();
+    expect(
+        AdvocacyCommitteeMember::query()
+            ->where('member_type', 'chair')
+            ->where('is_active', true)
+            ->value('user_id')
+    )->toBe($candidate->id);
+
+    $this->actingAs($superadmin)
+        ->post(route('users.demote-chair', $candidate))
+        ->assertRedirect(route('users.index'));
+
+    expect($candidate->fresh()->isChair())->toBeFalse();
+});
+
+it('prevents a chair from promoting another chair through user management', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $chair = User::query()->where('email', '100000002')->firstOrFail();
+    $candidate = User::query()->where('email', '100000004')->firstOrFail();
+
+    $this->actingAs($chair)
+        ->post(route('users.promote-chair', $candidate))
+        ->assertForbidden();
+});
+
+it('prevents assigning a chair from committee member crud', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $superadmin = User::query()->where('email', '100000001')->firstOrFail();
+    $student = User::query()->where('email', '672022708')->firstOrFail();
+
+    $this->actingAs($superadmin)
+        ->post(route('committee-members.store'), [
+            'user_id' => $student->id,
+            'member_type' => 'chair',
+        ])
+        ->assertSessionHasErrors('member_type');
 });

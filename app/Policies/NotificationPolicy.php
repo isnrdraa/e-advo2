@@ -7,6 +7,11 @@ use App\Models\User;
 
 class NotificationPolicy
 {
+    public function before(User $user, string $ability): ?bool
+    {
+        return $user->isSuperadmin() ? true : null;
+    }
+
     public function viewAny(User $user): bool
     {
         return $user->is_active;

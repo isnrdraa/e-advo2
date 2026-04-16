@@ -44,7 +44,7 @@ class CommitteeMemberController extends Controller
 
         $validated = $request->validate([
             'user_id' => ['required', 'exists:users,id'],
-            'member_type' => ['required', Rule::in(['chair', 'pic'])],
+            'member_type' => ['required', Rule::in(['pic'])],
         ]);
 
         $member = AdvocacyCommitteeMember::query()->updateOrCreate(

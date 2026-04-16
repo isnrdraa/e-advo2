@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -61,6 +62,25 @@ Route::middleware('auth')->group(function () {
     Route::get('notifications', [NotificationController::class, 'index'])
         ->middleware('can:viewAny,App\\Models\\Notification')
         ->name('notifications.index');
+
+    Route::get('users', [UserController::class, 'index'])
+        ->middleware('can:viewAny,App\\Models\\User')
+        ->name('users.index');
+    Route::post('users', [UserController::class, 'store'])
+        ->middleware('can:create,App\\Models\\User')
+        ->name('users.store');
+    Route::patch('users/{user}', [UserController::class, 'update'])
+        ->middleware('can:update,user')
+        ->name('users.update');
+    Route::delete('users/{user}', [UserController::class, 'destroy'])
+        ->middleware('can:delete,user')
+        ->name('users.destroy');
+    Route::post('users/{user}/promote-chair', [UserController::class, 'promoteChair'])
+        ->middleware('can:manageChair,user')
+        ->name('users.promote-chair');
+    Route::post('users/{user}/demote-chair', [UserController::class, 'demoteChair'])
+        ->middleware('can:manageChair,user')
+        ->name('users.demote-chair');
 });
 
 require __DIR__.'/auth.php';

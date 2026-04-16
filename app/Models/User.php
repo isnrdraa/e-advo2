@@ -82,6 +82,10 @@ class User extends Authenticatable
 
     public function isChair(): bool
     {
+        if ($this->isSuperadmin()) {
+            return true;
+        }
+
         return $this->hasRole('chair')
             && $this->committeeMemberships()
                 ->where('member_type', 'chair')
@@ -91,6 +95,10 @@ class User extends Authenticatable
 
     public function isActivePic(): bool
     {
+        if ($this->isSuperadmin()) {
+            return true;
+        }
+
         return $this->hasRole('pic')
             && $this->committeeMemberships()
                 ->where('member_type', 'pic')
@@ -98,9 +106,14 @@ class User extends Authenticatable
                 ->exists();
     }
 
+    public function isSuperadmin(): bool
+    {
+        return $this->hasRole('superadmin');
+    }
+
     public function canViewReport(Report $report): bool
     {
-        if ($this->isChair()) {
+        if ($this->isSuperadmin() || $this->isChair()) {
             return true;
         }
 
@@ -113,7 +126,7 @@ class User extends Authenticatable
 
     public function canUpdateReportStatus(Report $report): bool
     {
-        return $this->isChair() || $report->current_pic_user_id === $this->id;
+        return $this->isSuperadmin() || $this->isChair() || $report->current_pic_user_id === $this->id;
     }
 
     public function canReplyToReport(Report $report): bool

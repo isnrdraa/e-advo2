@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $roles = collect([
+            ['code' => 'superadmin', 'name' => 'Super Admin'],
             ['code' => 'student', 'name' => 'Mahasiswa'],
             ['code' => 'pic', 'name' => 'PIC Advokasi'],
             ['code' => 'chair', 'name' => 'Ketua Komisi Advokasi'],
@@ -29,8 +30,19 @@ class DatabaseSeeder extends Seeder
             $role['code'] => Role::query()->updateOrCreate(['code' => $role['code']], $role),
         ]);
 
+        $superadmin = User::query()->updateOrCreate(
+            ['email' => '100000001'],
+            [
+                'nim' => '2300000000',
+                'name' => 'Super Admin',
+                'password' => Hash::make('password'),
+                'email_verified_at' => now(),
+                'is_active' => true,
+            ],
+        );
+
         $chair = User::query()->updateOrCreate(
-            ['email' => 'ketua@eadvo.test'],
+            ['email' => '100000002'],
             [
                 'nim' => '2300000001',
                 'name' => 'Ketua Advokasi',
@@ -41,7 +53,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $picOne = User::query()->updateOrCreate(
-            ['email' => 'pic1@eadvo.test'],
+            ['email' => '100000003'],
             [
                 'nim' => '2300000002',
                 'name' => 'PIC Satu',
@@ -52,7 +64,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $picTwo = User::query()->updateOrCreate(
-            ['email' => 'pic2@eadvo.test'],
+            ['email' => '100000004'],
             [
                 'nim' => '2300000003',
                 'name' => 'PIC Dua',
@@ -63,7 +75,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $student = User::query()->updateOrCreate(
-            ['email' => 'mahasiswa@eadvo.test'],
+            ['email' => '672022708'],
             [
                 'nim' => '2300000004',
                 'name' => 'Mahasiswa Pelapor',
@@ -73,6 +85,7 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
+        $superadmin->roles()->syncWithoutDetaching([$roles['superadmin']->id, $roles['student']->id]);
         $chair->roles()->syncWithoutDetaching([$roles['student']->id, $roles['chair']->id]);
         $picOne->roles()->syncWithoutDetaching([$roles['student']->id, $roles['pic']->id]);
         $picTwo->roles()->syncWithoutDetaching([$roles['student']->id, $roles['pic']->id]);
@@ -83,8 +96,8 @@ class DatabaseSeeder extends Seeder
             [
                 'is_active' => true,
                 'appointed_at' => now(),
-                'created_by' => $chair->id,
-                'updated_by' => $chair->id,
+                'created_by' => $superadmin->id,
+                'updated_by' => $superadmin->id,
             ],
         );
 
@@ -94,8 +107,8 @@ class DatabaseSeeder extends Seeder
                 [
                     'is_active' => true,
                     'appointed_at' => now(),
-                    'created_by' => $chair->id,
-                    'updated_by' => $chair->id,
+                    'created_by' => $superadmin->id,
+                    'updated_by' => $superadmin->id,
                 ],
             );
         }
