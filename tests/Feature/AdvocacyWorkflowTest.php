@@ -46,6 +46,50 @@ it('allows registration with nim as account id and a student uksw email', functi
     expect($user->roles()->where('code', 'student')->exists())->toBeTrue();
 });
 
+it('rejects registration when the student email is already registered even with a new nim', function () {
+    Role::query()->create(['code' => 'student', 'name' => 'Mahasiswa']);
+
+    User::query()->create([
+        'nim' => '672022700',
+        'name' => 'Mahasiswa Lama',
+        'email' => '672022700@student.uksw.edu',
+        'password' => bcrypt('Password123!'),
+    ]);
+
+    $response = $this->post('/register', [
+        'nim' => '672022701',
+        'name' => 'Mahasiswa Baru',
+        'email' => '672022700@student.uksw.edu',
+        'password' => 'Password123!',
+        'password_confirmation' => 'Password123!',
+    ]);
+
+    $response->assertSessionHasErrors('email');
+    expect(User::query()->where('nim', '672022701')->exists())->toBeFalse();
+});
+
+it('rejects registration when the nim is already registered even with a new student email', function () {
+    Role::query()->create(['code' => 'student', 'name' => 'Mahasiswa']);
+
+    User::query()->create([
+        'nim' => '672022702',
+        'name' => 'Mahasiswa Lama',
+        'email' => '672022702@student.uksw.edu',
+        'password' => bcrypt('Password123!'),
+    ]);
+
+    $response = $this->post('/register', [
+        'nim' => '672022702',
+        'name' => 'Mahasiswa Baru',
+        'email' => '672022703@student.uksw.edu',
+        'password' => 'Password123!',
+        'password_confirmation' => 'Password123!',
+    ]);
+
+    $response->assertSessionHasErrors('nim');
+    expect(User::query()->where('email', '672022703@student.uksw.edu')->exists())->toBeFalse();
+});
+
 it('allows login using nim as the account id', function () {
     $this->seed(DatabaseSeeder::class);
 
