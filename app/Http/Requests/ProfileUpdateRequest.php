@@ -21,6 +21,7 @@ class ProfileUpdateRequest extends FormRequest
                 'required',
                 'string',
                 'max:50',
+                'regex:/^[0-9]+$/',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
             'name' => ['required', 'string', 'max:255'],
@@ -30,7 +31,7 @@ class ProfileUpdateRequest extends FormRequest
                 'lowercase',
                 'email',
                 'max:255',
-                'regex:/^[A-Za-z0-9._%+-]+@student\\.uksw\\.edu$/i',
+                'regex:/^[0-9]{6,}@student\\.uksw\\.edu$/',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
         ];

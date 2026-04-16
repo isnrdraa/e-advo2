@@ -82,6 +82,36 @@ it('rejects registration for non student uksw email domains', function () {
     expect(User::query()->where('email', 'user@gmail.com')->exists())->toBeFalse();
 });
 
+it('rejects registration for student emails whose local part is not fully numeric', function () {
+    seedCoreRoles();
+
+    $response = $this->post('/register', [
+        'nim' => '672022799',
+        'name' => 'Invalid Local Part',
+        'email' => '67isa01249809@student.uksw.edu',
+        'password' => 'Password123!',
+        'password_confirmation' => 'Password123!',
+    ]);
+
+    $response->assertSessionHasErrors('email');
+    expect(User::query()->where('email', '67isa01249809@student.uksw.edu')->exists())->toBeFalse();
+});
+
+it('rejects registration when nim is not fully numeric', function () {
+    seedCoreRoles();
+
+    $response = $this->post('/register', [
+        'nim' => '67abc2708',
+        'name' => 'Invalid Nim',
+        'email' => '672022799@student.uksw.edu',
+        'password' => 'Password123!',
+        'password_confirmation' => 'Password123!',
+    ]);
+
+    $response->assertSessionHasErrors('nim');
+    expect(User::query()->where('email', '672022799@student.uksw.edu')->exists())->toBeFalse();
+});
+
 it('allows registration with nim as account id and a student uksw email', function () {
     seedCoreRoles();
 

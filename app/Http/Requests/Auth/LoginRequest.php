@@ -28,7 +28,7 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nim' => ['required', 'string'],
+            'nim' => ['required', 'string', 'regex:/^[0-9]+$/'],
             'password' => ['required', 'string'],
         ];
     }

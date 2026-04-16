@@ -44,9 +44,9 @@ class UserController extends Controller
         $this->authorize('create', User::class);
 
         $validated = $request->validate([
-            'nim' => ['required', 'string', 'max:50', 'unique:users,nim'],
+            'nim' => ['required', 'string', 'max:50', 'regex:/^[0-9]+$/', 'unique:users,nim'],
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'regex:/^[A-Za-z0-9._%+-]+@student\\.uksw\\.edu$/i', 'unique:users,email'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'regex:/^[0-9]{6,}@student\\.uksw\\.edu$/', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::defaults()],
             'is_active' => ['nullable', 'boolean'],
         ]);
@@ -74,9 +74,9 @@ class UserController extends Controller
         $this->authorize('update', $user);
 
         $validated = $request->validate([
-            'nim' => ['required', 'string', 'max:50', Rule::unique('users', 'nim')->ignore($user->id)],
+            'nim' => ['required', 'string', 'max:50', 'regex:/^[0-9]+$/', Rule::unique('users', 'nim')->ignore($user->id)],
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'regex:/^[A-Za-z0-9._%+-]+@student\\.uksw\\.edu$/i', Rule::unique('users', 'email')->ignore($user->id)],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'regex:/^[0-9]{6,}@student\\.uksw\\.edu$/', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => ['nullable', 'confirmed', Password::defaults()],
             'is_active' => ['nullable', 'boolean'],
         ]);

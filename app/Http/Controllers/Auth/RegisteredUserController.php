@@ -32,7 +32,7 @@ class RegisteredUserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'nim' => ['required', 'string', 'max:50', 'unique:'.User::class],
+            'nim' => ['required', 'string', 'max:50', 'regex:/^[0-9]+$/', 'unique:'.User::class],
             'name' => ['required', 'string', 'max:255'],
             'email' => [
                 'required',
@@ -41,7 +41,7 @@ class RegisteredUserController extends Controller
                 'email',
                 'max:255',
                 'unique:'.User::class,
-                'regex:/^[A-Za-z0-9._%+-]+@student\\.uksw\\.edu$/i',
+                'regex:/^[0-9]{6,}@student\\.uksw\\.edu$/',
             ],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
