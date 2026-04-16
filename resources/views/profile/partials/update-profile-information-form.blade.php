@@ -1,7 +1,7 @@
 <section>
     <div class="mb-4">
         <h2 class="panel-title">Informasi Profil</h2>
-        <p class="panel-subtitle">Perbarui nama, email student UKSW, dan NIM yang dipakai sebagai ID akun.</p>
+        <p class="panel-subtitle">Nama bisa diperbarui sendiri. NIM dan email student mengikuti data akun dan hanya bisa diubah oleh superadmin.</p>
     </div>
 
     <form id="send-verification" method="post" action="{{ route('verification.send') }}">
@@ -15,15 +15,12 @@
         <div class="grid gap-3 sm:grid-cols-2">
             <div>
                 <label class="form-label" for="nim">NIM</label>
-                <input id="nim" name="nim" type="text" class="form-input" value="{{ old('nim', $user->nim) }}" required autofocus autocomplete="username" />
-                @if ($errors->get('nim'))
-                    <p class="mt-1 text-xs text-rose-600">{{ $errors->get('nim')[0] }}</p>
-                @endif
+                <input id="nim" type="text" class="form-input bg-slate-50 text-slate-500" value="{{ $user->nim }}" readonly disabled />
             </div>
 
             <div>
                 <label class="form-label" for="name">Nama Lengkap</label>
-                <input id="name" name="name" type="text" class="form-input" value="{{ old('name', $user->name) }}" required autocomplete="name" />
+                <input id="name" name="name" type="text" class="form-input" value="{{ old('name', $user->name) }}" required autofocus autocomplete="name" />
                 @if ($errors->get('name'))
                     <p class="mt-1 text-xs text-rose-600">{{ $errors->get('name')[0] }}</p>
                 @endif
@@ -32,11 +29,8 @@
 
         <div>
             <label class="form-label" for="email">Email Student UKSW</label>
-            <input id="email" name="email" type="email" class="form-input" value="{{ old('email', $user->email) }}" required autocomplete="email" />
-            <p class="mt-1 text-[11px] text-slate-400">Gunakan email dengan domain `@student.uksw.edu`.</p>
-            @if ($errors->get('email'))
-                <p class="mt-1 text-xs text-rose-600">{{ $errors->get('email')[0] }}</p>
-            @endif
+            <input id="email" type="email" class="form-input bg-slate-50 text-slate-500" value="{{ $user->email }}" readonly disabled />
+            <p class="mt-1 text-[11px] text-slate-400">Email selalu mengikuti format `NIM@student.uksw.edu` dan tidak dapat diubah dari halaman ini.</p>
 
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
                 <div class="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">

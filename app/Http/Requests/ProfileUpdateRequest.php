@@ -17,23 +17,7 @@ class ProfileUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nim' => [
-                'required',
-                'string',
-                'max:50',
-                'regex:/^[0-9]+$/',
-                Rule::unique(User::class)->ignore($this->user()->id),
-            ],
             'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'string',
-                'lowercase',
-                'email',
-                'max:255',
-                'regex:/^[0-9]{6,}@student\\.uksw\\.edu$/',
-                Rule::unique(User::class)->ignore($this->user()->id),
-            ],
         ];
     }
 }

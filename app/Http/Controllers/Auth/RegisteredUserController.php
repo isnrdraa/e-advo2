@@ -31,7 +31,7 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'nim' => ['required', 'string', 'max:50', 'regex:/^[0-9]+$/', 'unique:'.User::class],
             'name' => ['required', 'string', 'max:255'],
             'email' => [
@@ -46,11 +46,17 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        if ($validated['email'] !== "{$validated['nim']}@student.uksw.edu") {
+            return back()
+                ->withErrors(['email' => 'Email harus sama dengan NIM@student.uksw.edu.'])
+                ->withInput();
+        }
+
         $user = User::create([
-            'nim' => $request->nim,
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
+            'nim' => $validated['nim'],
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
         ]);
 
         if ($studentRole = Role::query()->where('code', 'student')->first()) {

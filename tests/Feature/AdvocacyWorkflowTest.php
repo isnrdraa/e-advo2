@@ -112,6 +112,21 @@ it('rejects registration when nim is not fully numeric', function () {
     expect(User::query()->where('email', '672022799@student.uksw.edu')->exists())->toBeFalse();
 });
 
+it('rejects registration when nim and student email do not match', function () {
+    seedCoreRoles();
+
+    $response = $this->post('/register', [
+        'nim' => '672022708',
+        'name' => 'Mismatch Account',
+        'email' => '672022709@student.uksw.edu',
+        'password' => 'Password123!',
+        'password_confirmation' => 'Password123!',
+    ]);
+
+    $response->assertSessionHasErrors('email');
+    expect(User::query()->where('nim', '672022708')->exists())->toBeFalse();
+});
+
 it('allows registration with nim as account id and a student uksw email', function () {
     seedCoreRoles();
 
@@ -130,6 +145,22 @@ it('allows registration with nim as account id and a student uksw email', functi
     expect($user)->not->toBeNull();
     expect($user->email)->toBe('672022799@student.uksw.edu');
     expect($user->roles()->where('code', 'student')->exists())->toBeTrue();
+});
+
+it('prevents a regular user from changing nim and email from profile update', function () {
+    seedCoreRoles();
+    $user = makeUser('672022799', 'Mahasiswa Profil', '672022799@student.uksw.edu', ['student']);
+
+    $this->actingAs($user)->patch(route('profile.update'), [
+        'name' => 'Nama Baru',
+        'nim' => '999999999',
+        'email' => '999999999@student.uksw.edu',
+    ])->assertRedirect(route('profile.edit'));
+
+    $user->refresh();
+    expect($user->name)->toBe('Nama Baru');
+    expect($user->nim)->toBe('672022799');
+    expect($user->email)->toBe('672022799@student.uksw.edu');
 });
 
 it('rejects registration when the student email is already registered even with a new nim', function () {
@@ -301,6 +332,40 @@ it('allows a superadmin to promote and demote the active chair', function () {
         ->assertRedirect(route('users.index'));
 
     expect($candidate->fresh()->isChair())->toBeFalse();
+});
+
+it('allows a superadmin to update nim and email together for readmission cases', function () {
+    seedCoreRoles();
+    $superadmin = makeUser('100000001', 'Super Admin', 'superadmin@student.uksw.edu', ['superadmin', 'student']);
+    $student = makeUser('672022708', 'Mahasiswa Pelapor', '672022708@student.uksw.edu', ['student']);
+
+    $this->actingAs($superadmin)->patch(route('users.update', $student), [
+        'nim' => '672024001',
+        'name' => 'Mahasiswa Readmisi',
+        'email' => '672024001@student.uksw.edu',
+        'is_active' => 1,
+    ])->assertRedirect();
+
+    $student->refresh();
+    expect($student->nim)->toBe('672024001');
+    expect($student->email)->toBe('672024001@student.uksw.edu');
+});
+
+it('rejects a superadmin update when nim and email do not match', function () {
+    seedCoreRoles();
+    $superadmin = makeUser('100000001', 'Super Admin', 'superadmin@student.uksw.edu', ['superadmin', 'student']);
+    $student = makeUser('672022708', 'Mahasiswa Pelapor', '672022708@student.uksw.edu', ['student']);
+
+    $this->actingAs($superadmin)->patch(route('users.update', $student), [
+        'nim' => '672024001',
+        'name' => 'Mahasiswa Readmisi',
+        'email' => '672024999@student.uksw.edu',
+        'is_active' => 1,
+    ])->assertSessionHasErrors('email');
+
+    $student->refresh();
+    expect($student->nim)->toBe('672022708');
+    expect($student->email)->toBe('672022708@student.uksw.edu');
 });
 
 it('prevents a chair from promoting another chair through user management', function () {

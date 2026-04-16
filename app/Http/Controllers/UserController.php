@@ -51,6 +51,12 @@ class UserController extends Controller
             'is_active' => ['nullable', 'boolean'],
         ]);
 
+        if ($validated['email'] !== "{$validated['nim']}@student.uksw.edu") {
+            return back()
+                ->withErrors(['email' => 'Email harus sama dengan NIM@student.uksw.edu.'])
+                ->withInput();
+        }
+
         $studentRoleId = Role::query()->where('code', 'student')->value('id');
 
         $user = User::query()->create([
@@ -80,6 +86,12 @@ class UserController extends Controller
             'password' => ['nullable', 'confirmed', Password::defaults()],
             'is_active' => ['nullable', 'boolean'],
         ]);
+
+        if ($validated['email'] !== "{$validated['nim']}@student.uksw.edu") {
+            return back()
+                ->withErrors(['email' => 'Email harus sama dengan NIM@student.uksw.edu.'])
+                ->withInput();
+        }
 
         $payload = [
             'nim' => $validated['nim'],
