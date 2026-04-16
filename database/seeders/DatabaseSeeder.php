@@ -31,9 +31,9 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $superadmin = User::query()->updateOrCreate(
-            ['email' => '100000001'],
+            ['email' => 'superadmin@student.uksw.edu'],
             [
-                'nim' => '2300000000',
+                'nim' => '100000001',
                 'name' => 'Super Admin',
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
@@ -42,9 +42,9 @@ class DatabaseSeeder extends Seeder
         );
 
         $chair = User::query()->updateOrCreate(
-            ['email' => '100000002'],
+            ['email' => 'ketua.advokasi@student.uksw.edu'],
             [
-                'nim' => '2300000001',
+                'nim' => '100000002',
                 'name' => 'Ketua Advokasi',
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
@@ -53,9 +53,9 @@ class DatabaseSeeder extends Seeder
         );
 
         $picOne = User::query()->updateOrCreate(
-            ['email' => '100000003'],
+            ['email' => 'pic1.advokasi@student.uksw.edu'],
             [
-                'nim' => '2300000002',
+                'nim' => '100000003',
                 'name' => 'PIC Satu',
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
@@ -64,9 +64,9 @@ class DatabaseSeeder extends Seeder
         );
 
         $picTwo = User::query()->updateOrCreate(
-            ['email' => '100000004'],
+            ['email' => 'pic2.advokasi@student.uksw.edu'],
             [
-                'nim' => '2300000003',
+                'nim' => '100000004',
                 'name' => 'PIC Dua',
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
@@ -75,9 +75,9 @@ class DatabaseSeeder extends Seeder
         );
 
         $student = User::query()->updateOrCreate(
-            ['email' => '672022708'],
+            ['email' => '672022708@student.uksw.edu'],
             [
-                'nim' => '2300000004',
+                'nim' => '672022708',
                 'name' => 'Mahasiswa Pelapor',
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),

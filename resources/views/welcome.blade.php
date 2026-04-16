@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>e-Advokasi — Badan Perwakilan Mahasiswa Fakultas Teknologi Informasi</title>
+    <title>e-Advokasi — BPMF Teknologi Informasi</title>
     <meta name="description" content="Platform pelaporan advokasi mahasiswa Fakultas Teknologi Informasi. Sampaikan keluhan atau masalahmu secara aman dan terdokumentasi.">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=outfit:300,400,500,600,700,800&display=swap" rel="stylesheet" />
@@ -19,8 +19,8 @@
                 <span class="text-base font-bold text-slate-900">e-Advokasi</span>
             </a>
             <div class="flex items-center gap-2.5">
-                <a href="{{ route('login') }}" class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900">Masuk</a>
-                <a href="{{ route('register') }}" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">Daftar</a>
+                <a href="{{ route('login') }}" class="rounded-xl px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900">Masuk</a>
+                <a href="{{ route('register') }}" class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-blue-200 transition hover:bg-blue-700">Daftar</a>
             </div>
         </div>
     </nav>
@@ -71,18 +71,18 @@
                 <p class="mt-3 text-base text-slate-500">Tiga langkah sederhana untuk menyampaikan laporanmu.</p>
             </div>
 
-            <div class="mt-12 grid gap-8 sm:grid-cols-3">
-                <div class="relative rounded-2xl bg-white p-6 shadow-sm border border-slate-100">
+            <div class="mt-12 grid gap-6 sm:grid-cols-3">
+                <div class="rounded-2xl bg-white p-6 shadow-sm border border-slate-100">
                     <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-base font-bold text-blue-600">1</div>
                     <h3 class="mt-4 text-base font-bold text-slate-900">Daftar atau Masuk</h3>
-                    <p class="mt-2 text-sm leading-relaxed text-slate-500">Gunakan ID akun numerik untuk membuat akun. Proses registrasi cepat dan hanya dilakukan sekali.</p>
+                    <p class="mt-2 text-sm leading-relaxed text-slate-500">Buat akun dengan nama mahasiswa, email `@student.uksw.edu`, NIM yang sekaligus menjadi ID akun, dan password.</p>
                 </div>
-                <div class="relative rounded-2xl bg-white p-6 shadow-sm border border-slate-100">
+                <div class="rounded-2xl bg-white p-6 shadow-sm border border-slate-100">
                     <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-base font-bold text-blue-600">2</div>
                     <h3 class="mt-4 text-base font-bold text-slate-900">Tulis Laporan</h3>
-                    <p class="mt-2 text-sm leading-relaxed text-slate-500">Jelaskan kronologi dan konteks masalah. Kamu bisa melampirkan dokumen pendukung dan memilih opsi anonim.</p>
+                    <p class="mt-2 text-sm leading-relaxed text-slate-500">Jelaskan kronologi dan konteks masalahmu. Kamu bisa melampirkan dokumen pendukung dan memilih opsi anonim.</p>
                 </div>
-                <div class="relative rounded-2xl bg-white p-6 shadow-sm border border-slate-100">
+                <div class="rounded-2xl bg-white p-6 shadow-sm border border-slate-100">
                     <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-base font-bold text-blue-600">3</div>
                     <h3 class="mt-4 text-base font-bold text-slate-900">Pantau Progres</h3>
                     <p class="mt-2 text-sm leading-relaxed text-slate-500">Terima notifikasi setiap ada perkembangan. Seluruh komunikasi dan perubahan status tercatat di timeline kasus.</p>
@@ -107,7 +107,7 @@
                             </svg>
                         </div>
                         <h3 class="mt-3 text-sm font-bold text-slate-900">Pelaporan Anonim</h3>
-                        <p class="mt-1.5 text-sm text-slate-500 leading-relaxed">Identitasmu bisa disamarkan penuh sebagai Anonim saat laporan ditinjau oleh PIC maupun ketua.</p>
+                        <p class="mt-1.5 text-sm text-slate-500 leading-relaxed">Identitasmu bisa disembunyikan dari siapa pun selain pengurus yang menangani.</p>
                     </div>
                     <div class="rounded-2xl border border-slate-100 bg-white p-5">
                         <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
@@ -146,30 +146,48 @@
         <div class="mx-auto max-w-6xl px-6 py-16 lg:py-20">
             <div class="mb-8 rounded-2xl border border-slate-200 bg-slate-50 px-6 py-5">
                 <h3 class="text-sm font-bold uppercase tracking-[0.18em] text-slate-500">Akun Demo</h3>
+                <p class="mt-2 text-sm text-slate-500">Masuk memakai `NIM` sebagai ID akun. Email dipakai untuk identitas dan reset password.</p>
                 <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div class="rounded-2xl border border-slate-200 bg-white p-4">
                         <div class="text-xs font-semibold text-slate-500">Superadmin</div>
-                        <div class="mt-1 font-mono text-sm text-slate-800">100000001</div>
-                        <div class="mt-1 text-xs text-slate-500">password</div>
+                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">NIM / ID Akun</div>
+                        <div class="font-mono text-sm text-slate-800">100000001</div>
+                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">Email</div>
+                        <div class="text-xs text-slate-600">superadmin@student.uksw.edu</div>
+                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">Password</div>
+                        <div class="text-xs text-slate-600">password</div>
                     </div>
                     <div class="rounded-2xl border border-slate-200 bg-white p-4">
                         <div class="text-xs font-semibold text-slate-500">Ketua</div>
-                        <div class="mt-1 font-mono text-sm text-slate-800">100000002</div>
-                        <div class="mt-1 text-xs text-slate-500">password</div>
+                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">NIM / ID Akun</div>
+                        <div class="font-mono text-sm text-slate-800">100000002</div>
+                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">Email</div>
+                        <div class="text-xs text-slate-600">ketua.advokasi@student.uksw.edu</div>
+                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">Password</div>
+                        <div class="text-xs text-slate-600">password</div>
                     </div>
                     <div class="rounded-2xl border border-slate-200 bg-white p-4">
                         <div class="text-xs font-semibold text-slate-500">PIC</div>
-                        <div class="mt-1 font-mono text-sm text-slate-800">100000003 / 100000004</div>
-                        <div class="mt-1 text-xs text-slate-500">password</div>
+                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">NIM / ID Akun</div>
+                        <div class="font-mono text-sm text-slate-800">100000003 / 100000004</div>
+                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">Email</div>
+                        <div class="text-xs text-slate-600">pic1.advokasi@student.uksw.edu</div>
+                        <div class="text-xs text-slate-600">pic2.advokasi@student.uksw.edu</div>
+                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">Password</div>
+                        <div class="text-xs text-slate-600">password</div>
                     </div>
                     <div class="rounded-2xl border border-slate-200 bg-white p-4">
                         <div class="text-xs font-semibold text-slate-500">Mahasiswa</div>
-                        <div class="mt-1 font-mono text-sm text-slate-800">672022708</div>
-                        <div class="mt-1 text-xs text-slate-500">password</div>
+                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">NIM / ID Akun</div>
+                        <div class="font-mono text-sm text-slate-800">672022708</div>
+                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">Email</div>
+                        <div class="text-xs text-slate-600">672022708@student.uksw.edu</div>
+                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">Password</div>
+                        <div class="text-xs text-slate-600">password</div>
                     </div>
                 </div>
             </div>
-            <div class="rounded-3xl bg-blue-600 px-8 py-12 text-center shadow-xl shadow-blue-200/50 sm:px-12 lg:py-16">
+            <div class="rounded-2xl bg-blue-600 px-8 py-12 text-center shadow-xl shadow-blue-200/50 sm:px-12 lg:py-16">
                 <h2 class="text-2xl font-bold text-white sm:text-3xl">Jangan ragu untuk bersuara</h2>
                 <p class="mx-auto mt-3 max-w-xl text-base text-blue-100">Setiap laporan yang kamu buat membantu menciptakan lingkungan akademik yang lebih baik untuk semua mahasiswa.</p>
                 <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -196,8 +214,8 @@
                     </div>
                 </div>
                 <div class="text-center sm:text-right">
-                    <div class="text-sm font-semibold text-slate-700">Badan Perwakilan Mahasiswa Fakultas Teknologi Informasi</div>
-                    <div class="mt-0.5 text-xs text-slate-400">&copy; {{ date('Y') }} — Seluruh data laporan bersifat rahasia</div>
+                    <div class="text-sm font-semibold text-slate-700">BPMF Teknologi Informasi</div>
+                    <div class="mt-0.5 text-xs text-slate-400">&copy; {{ date('Y') }} Badan Perwakilan Mahasiswa Fakultas &middot; Seluruh data laporan bersifat rahasia</div>
                 </div>
             </div>
         </div>

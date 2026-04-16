@@ -1,25 +1,26 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
+    <div class="mb-6">
+        <h2 class="text-2xl font-bold text-slate-900">Lupa Password?</h2>
+        <p class="mt-1 text-sm text-slate-500">Masukkan email `@student.uksw.edu` Anda dan sistem akan mengirimkan link reset password.</p>
     </div>
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <x-auth-session-status class="mb-5" :status="session('status')" />
 
-    <form method="POST" action="{{ route('password.email') }}">
+    <form method="POST" action="{{ route('password.email') }}" class="space-y-5">
         @csrf
 
-        <!-- Email Address -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <label class="form-label" for="email">Email Student UKSW</label>
+            <x-text-input id="email" type="email" name="email" :value="old('email')" required autofocus placeholder="nama@student.uksw.edu" />
+            <x-input-error :messages="$errors->get('email')" />
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
+        <button type="submit" class="button button-primary w-full justify-center py-3 text-base">
+            Kirim Link Reset Password
+        </button>
+
+        <p class="text-center text-sm text-slate-500">
+            <a href="{{ route('login') }}" class="font-semibold text-blue-600 hover:text-blue-800">← Kembali ke halaman masuk</a>
+        </p>
     </form>
 </x-guest-layout>

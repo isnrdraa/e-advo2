@@ -11,26 +11,58 @@ use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
-it('rejects registration when account id contains non numeric characters', function () {
+it('rejects registration for non student uksw email domains', function () {
     Role::query()->create(['code' => 'student', 'name' => 'Mahasiswa']);
 
     $response = $this->post('/register', [
-        'nim' => '2300099999',
-        'name' => 'Invalid Account',
-        'email' => 'user672022708',
+        'nim' => '672022799',
+        'name' => 'Invalid Email',
+        'email' => 'user@gmail.com',
         'password' => 'Password123!',
         'password_confirmation' => 'Password123!',
     ]);
 
     $response->assertSessionHasErrors('email');
-    expect(User::query()->where('email', 'user672022708')->exists())->toBeFalse();
+    expect(User::query()->where('email', 'user@gmail.com')->exists())->toBeFalse();
+});
+
+it('allows registration with nim as account id and a student uksw email', function () {
+    Role::query()->create(['code' => 'student', 'name' => 'Mahasiswa']);
+
+    $response = $this->post('/register', [
+        'nim' => '672022799',
+        'name' => 'Mahasiswa Baru',
+        'email' => '672022799@student.uksw.edu',
+        'password' => 'Password123!',
+        'password_confirmation' => 'Password123!',
+    ]);
+
+    $response->assertRedirect(route('dashboard', absolute: false));
+
+    $user = User::query()->where('nim', '672022799')->first();
+
+    expect($user)->not->toBeNull();
+    expect($user->email)->toBe('672022799@student.uksw.edu');
+    expect($user->roles()->where('code', 'student')->exists())->toBeTrue();
+});
+
+it('allows login using nim as the account id', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $response = $this->post('/login', [
+        'nim' => '672022708',
+        'password' => 'password',
+    ]);
+
+    $response->assertRedirect(route('dashboard', absolute: false));
+    $this->assertAuthenticated();
 });
 
 it('allows a chair to reassign a report to another active pic', function () {
     $this->seed(DatabaseSeeder::class);
 
-    $chair = User::query()->where('email', '100000002')->firstOrFail();
-    $picTwo = User::query()->where('email', '100000004')->firstOrFail();
+    $chair = User::query()->where('nim', '100000002')->firstOrFail();
+    $picTwo = User::query()->where('nim', '100000004')->firstOrFail();
     $report = Report::query()->where('report_number', 'ADV-2026-0001')->firstOrFail();
 
     $response = $this->actingAs($chair)->patch(route('reports.assignment.update', $report), [
@@ -44,8 +76,8 @@ it('allows a chair to reassign a report to another active pic', function () {
 it('blocks deactivating a pic who still has active reports', function () {
     $this->seed(DatabaseSeeder::class);
 
-    $chair = User::query()->where('email', '100000002')->firstOrFail();
-    $picOne = User::query()->where('email', '100000003')->firstOrFail();
+    $chair = User::query()->where('nim', '100000002')->firstOrFail();
+    $picOne = User::query()->where('nim', '100000003')->firstOrFail();
     $committeeMember = AdvocacyCommitteeMember::query()
         ->where('user_id', $picOne->id)
         ->where('member_type', 'pic')
@@ -62,7 +94,7 @@ it('blocks deactivating a pic who still has active reports', function () {
 it('lets the assigned pic move a report from baru to diproses and then selesai', function () {
     $this->seed(DatabaseSeeder::class);
 
-    $picOne = User::query()->where('email', '100000003')->firstOrFail();
+    $picOne = User::query()->where('nim', '100000003')->firstOrFail();
     $report = Report::query()->where('report_number', 'ADV-2026-0001')->firstOrFail();
 
     $report->update([
@@ -91,8 +123,7 @@ it('lets the uploader delete a saved report attachment while the report is still
     Storage::fake('public');
     $this->seed(DatabaseSeeder::class);
 
-    $student = User::query()->where('email', '672022708')->firstOrFail();
-    $report = Report::query()->where('report_number', 'ADV-2026-0001')->firstOrFail();
+    $student = User::query()->where('nim', '672022708')->firstOrFail();
 
     $this->actingAs($student)->post(route('reports.store'), [
         'title' => 'Laporan dengan lampiran',
@@ -119,8 +150,8 @@ it('lets the uploader delete a saved report attachment while the report is still
 it('allows a superadmin to promote and demote the active chair', function () {
     $this->seed(DatabaseSeeder::class);
 
-    $superadmin = User::query()->where('email', '100000001')->firstOrFail();
-    $candidate = User::query()->where('email', '100000004')->firstOrFail();
+    $superadmin = User::query()->where('nim', '100000001')->firstOrFail();
+    $candidate = User::query()->where('nim', '100000004')->firstOrFail();
 
     $this->actingAs($superadmin)
         ->post(route('users.promote-chair', $candidate))
@@ -144,8 +175,8 @@ it('allows a superadmin to promote and demote the active chair', function () {
 it('prevents a chair from promoting another chair through user management', function () {
     $this->seed(DatabaseSeeder::class);
 
-    $chair = User::query()->where('email', '100000002')->firstOrFail();
-    $candidate = User::query()->where('email', '100000004')->firstOrFail();
+    $chair = User::query()->where('nim', '100000002')->firstOrFail();
+    $candidate = User::query()->where('nim', '100000004')->firstOrFail();
 
     $this->actingAs($chair)
         ->post(route('users.promote-chair', $candidate))
@@ -155,8 +186,8 @@ it('prevents a chair from promoting another chair through user management', func
 it('prevents assigning a chair from committee member crud', function () {
     $this->seed(DatabaseSeeder::class);
 
-    $superadmin = User::query()->where('email', '100000001')->firstOrFail();
-    $student = User::query()->where('email', '672022708')->firstOrFail();
+    $superadmin = User::query()->where('nim', '100000001')->firstOrFail();
+    $student = User::query()->where('nim', '672022708')->firstOrFail();
 
     $this->actingAs($superadmin)
         ->post(route('committee-members.store'), [

@@ -37,9 +37,11 @@ class RegisteredUserController extends Controller
             'email' => [
                 'required',
                 'string',
+                'lowercase',
+                'email',
                 'max:255',
                 'unique:'.User::class,
-                'regex:/^[0-9]+$/',
+                'regex:/^[A-Za-z0-9._%+-]+@student\\.uksw\\.edu$/i',
             ],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);

@@ -9,7 +9,8 @@
 
         <div>
             <label class="form-label" for="nim">NIM</label>
-            <input id="nim" type="text" name="nim" value="{{ old('nim') }}" class="form-input" required autofocus autocomplete="username" placeholder="Nomor Induk Mahasiswa" />
+            <input id="nim" type="text" name="nim" value="{{ old('nim') }}" class="form-input" required autofocus autocomplete="username" placeholder="Sekaligus ID akun" />
+            <p class="mt-1.5 text-xs text-slate-400">NIM dipakai sebagai ID akun saat login.</p>
             @if ($errors->get('nim'))
                 <ul class="mt-2 space-y-1 text-sm text-rose-600">
                     @foreach ($errors->get('nim') as $error)
@@ -32,9 +33,9 @@
         </div>
 
         <div>
-            <label class="form-label" for="email">ID Akun</label>
-            <input id="email" type="text" name="email" value="{{ old('email') }}" class="form-input" required autocomplete="username" placeholder="672022708" inputmode="numeric" />
-            <p class="mt-1.5 text-xs text-slate-400">ID akun hanya boleh berupa angka.</p>
+            <label class="form-label" for="email">Email Student UKSW</label>
+            <input id="email" type="email" name="email" value="{{ old('email') }}" class="form-input" required autocomplete="email" placeholder="nama@student.uksw.edu" />
+            <p class="mt-1.5 text-xs text-slate-400">Gunakan email dengan domain `@student.uksw.edu`.</p>
             @if ($errors->get('email'))
                 <ul class="mt-2 space-y-1 text-sm text-rose-600">
                     @foreach ($errors->get('email') as $error)
