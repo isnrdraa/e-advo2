@@ -41,6 +41,12 @@ Route::middleware('auth')->group(function () {
     Route::patch('reports/{report}/assignment', [ReportController::class, 'updateAssignment'])
         ->middleware('can:assign,report')
         ->name('reports.assignment.update');
+    Route::delete('reports/{report}/attachments/{attachment}', [ReportController::class, 'destroyAttachment'])
+        ->middleware('can:view,report')
+        ->name('reports.attachments.destroy');
+    Route::delete('reports/{report}/message-attachments/{attachment}', [ReportController::class, 'destroyMessageAttachment'])
+        ->middleware('can:view,report')
+        ->name('reports.message-attachments.destroy');
 
     Route::get('committee-members', [CommitteeMemberController::class, 'index'])
         ->middleware('can:viewAny,App\\Models\\AdvocacyCommitteeMember')

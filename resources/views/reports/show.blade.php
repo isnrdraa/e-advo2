@@ -53,10 +53,19 @@
                                         <div class="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Lampiran</div>
                                         <div class="space-y-2">
                                             @foreach ($item['attachments'] as $attachment)
-                                                <a href="{{ $attachment->publicUrl() }}" target="_blank" class="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 hover:border-emerald-200 hover:bg-emerald-50">
-                                                    <span>{{ $attachment->file_name }}</span>
-                                                    <span class="text-xs text-slate-400">{{ number_format($attachment->file_size / 1024, 1) }} KB</span>
-                                                </a>
+                                                <div class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+                                                    <a href="{{ $attachment->publicUrl() }}" target="_blank" class="min-w-0 flex-1 hover:text-emerald-700">
+                                                        <div class="truncate">{{ $attachment->file_name }}</div>
+                                                        <div class="mt-1 text-xs text-slate-400">{{ number_format($attachment->file_size / 1024, 1) }} KB</div>
+                                                    </a>
+                                                    @if (! $report->isClosed() && (auth()->user()->isChair() || auth()->id() === $attachment->uploaded_by_user_id))
+                                                        <form method="POST" action="{{ route($item['kind'] === 'report' ? 'reports.attachments.destroy' : 'reports.message-attachments.destroy', [$report, $attachment]) }}">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit" class="button button-danger">Hapus</button>
+                                                        </form>
+                                                    @endif
+                                                </div>
                                             @endforeach
                                         </div>
                                     </div>
@@ -134,10 +143,19 @@
                         <div class="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Lampiran Awal</div>
                         <div class="space-y-2">
                             @foreach ($report->attachments as $attachment)
-                                <a href="{{ $attachment->publicUrl() }}" target="_blank" class="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 hover:border-emerald-200 hover:bg-emerald-50">
-                                    <span>{{ $attachment->file_name }}</span>
-                                    <span class="text-xs text-slate-400">{{ number_format($attachment->file_size / 1024, 1) }} KB</span>
-                                </a>
+                                <div class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+                                    <a href="{{ $attachment->publicUrl() }}" target="_blank" class="min-w-0 flex-1 hover:text-emerald-700">
+                                        <div class="truncate">{{ $attachment->file_name }}</div>
+                                        <div class="mt-1 text-xs text-slate-400">{{ number_format($attachment->file_size / 1024, 1) }} KB</div>
+                                    </a>
+                                    @if (! $report->isClosed() && (auth()->user()->isChair() || auth()->id() === $attachment->uploaded_by_user_id))
+                                        <form method="POST" action="{{ route('reports.attachments.destroy', [$report, $attachment]) }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="button button-danger">Hapus</button>
+                                        </form>
+                                    @endif
+                                </div>
                             @endforeach
                         </div>
                     </div>

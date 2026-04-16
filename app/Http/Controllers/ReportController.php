@@ -16,6 +16,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -296,6 +297,64 @@ class ReportController extends Controller
             ->with('status', $oldPicId ? 'PIC berhasil diganti.' : 'PIC berhasil ditugaskan.');
     }
 
+    public function destroyAttachment(Request $request, Report $report, ReportAttachment $attachment): RedirectResponse
+    {
+        $this->authorize('view', $report);
+
+        if ($attachment->report_id !== $report->id) {
+            abort(404);
+        }
+
+        if (! $this->canDeleteAttachment($request->user(), $report, $attachment->uploaded_by_user_id)) {
+            abort(403);
+        }
+
+        DB::transaction(function () use ($attachment, $report, $request) {
+            Storage::disk('public')->delete($attachment->file_path);
+            $deletedName = $attachment->file_name;
+            $attachment->delete();
+
+            $this->recordEvent($report, 'attachment_deleted', $request->user()->id, [
+                'scope' => 'report',
+                'file_name' => $deletedName,
+            ]);
+        });
+
+        return redirect()
+            ->route('reports.show', $report)
+            ->with('status', 'Lampiran laporan berhasil dihapus.');
+    }
+
+    public function destroyMessageAttachment(Request $request, Report $report, ReportMessageAttachment $attachment): RedirectResponse
+    {
+        $this->authorize('view', $report);
+
+        $attachment->loadMissing('message');
+
+        if ($attachment->message->report_id !== $report->id) {
+            abort(404);
+        }
+
+        if (! $this->canDeleteAttachment($request->user(), $report, $attachment->uploaded_by_user_id)) {
+            abort(403);
+        }
+
+        DB::transaction(function () use ($attachment, $report, $request) {
+            Storage::disk('public')->delete($attachment->file_path);
+            $deletedName = $attachment->file_name;
+            $attachment->delete();
+
+            $this->recordEvent($report, 'attachment_deleted', $request->user()->id, [
+                'scope' => 'message',
+                'file_name' => $deletedName,
+            ]);
+        });
+
+        return redirect()
+            ->route('reports.show', $report)
+            ->with('status', 'Lampiran balasan berhasil dihapus.');
+    }
+
     private function generateReportNumber(): string
     {
         $dateSegment = now()->format('Y');
@@ -422,6 +481,7 @@ class ReportController extends Controller
             'pic_reassigned' => 'PIC laporan diganti',
             'report_rejected' => 'Laporan ditolak: '.($meta['reason'] ?? '-'),
             'report_closed' => 'Laporan ditutup sebagai selesai',
+            'attachment_deleted' => 'Lampiran dihapus: '.($meta['file_name'] ?? '-'),
             default => Str::headline(str_replace('_', ' ', $event->event_type)),
         };
     }
@@ -475,5 +535,14 @@ class ReportController extends Controller
                 'uploaded_by_user_id' => $uploaderId,
             ]);
         }
+    }
+
+    private function canDeleteAttachment(User $user, Report $report, int $uploaderId): bool
+    {
+        if ($report->isClosed()) {
+            return false;
+        }
+
+        return $user->isChair() || $user->id === $uploaderId;
     }
 }

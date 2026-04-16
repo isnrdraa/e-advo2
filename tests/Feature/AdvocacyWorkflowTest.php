@@ -6,6 +6,8 @@ use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
@@ -83,4 +85,33 @@ it('lets the assigned pic move a report from baru to diproses and then selesai',
     $report->refresh();
     expect($report->status)->toBe('selesai');
     expect($report->closed_at)->not->toBeNull();
+});
+
+it('lets the uploader delete a saved report attachment while the report is still open', function () {
+    Storage::fake('public');
+    $this->seed(DatabaseSeeder::class);
+
+    $student = User::query()->where('email', 'mahasiswa@eadvo.test')->firstOrFail();
+    $report = Report::query()->where('report_number', 'ADV-2026-0001')->firstOrFail();
+
+    $this->actingAs($student)->post(route('reports.store'), [
+        'title' => 'Laporan dengan lampiran',
+        'content_html' => '<p>Isi laporan.</p>',
+        'content_json' => '{"type":"doc","content":[]}',
+        'attachments' => [
+            UploadedFile::fake()->create('bukti.pdf', 200, 'application/pdf'),
+        ],
+    ])->assertRedirect();
+
+    $createdReport = Report::query()->latest('id')->firstOrFail();
+    $attachment = $createdReport->attachments()->firstOrFail();
+
+    Storage::disk('public')->assertExists($attachment->file_path);
+
+    $this->actingAs($student)
+        ->delete(route('reports.attachments.destroy', [$createdReport, $attachment]))
+        ->assertRedirect(route('reports.show', $createdReport));
+
+    expect($createdReport->attachments()->count())->toBe(0);
+    Storage::disk('public')->assertMissing($attachment->file_path);
 });
