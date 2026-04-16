@@ -9,6 +9,8 @@ class NotificationController extends Controller
 {
     public function index(): View
     {
+        $this->authorize('viewAny', Notification::class);
+
         $notifications = Notification::query()
             ->where('user_id', auth()->id())
             ->latest()

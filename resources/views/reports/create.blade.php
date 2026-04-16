@@ -7,7 +7,7 @@
     </x-slot>
 
     <div class="max-w-4xl">
-        <form method="POST" action="{{ route('reports.store') }}" class="panel space-y-6">
+        <form method="POST" action="{{ route('reports.store') }}" enctype="multipart/form-data" class="panel space-y-6">
             @csrf
 
             <div>
@@ -37,6 +37,12 @@
                 <input type="checkbox" name="is_anonymous" value="1" @checked(old('is_anonymous')) class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
                 Jadikan laporan ini anonim untuk user lain
             </label>
+
+            <div>
+                <label class="form-label" for="attachments">Lampiran</label>
+                <input id="attachments" name="attachments[]" type="file" multiple class="form-input file:mr-4 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-700">
+                <p class="mt-2 text-xs text-slate-400">Maksimal 5 file. Format: JPG, PNG, PDF, DOC, DOCX. Maksimal 5 MB per file.</p>
+            </div>
 
             <div class="flex items-center justify-end gap-3">
                 <a href="{{ route('reports.index') }}" class="button button-secondary">Batal</a>

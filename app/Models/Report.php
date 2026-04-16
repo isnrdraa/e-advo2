@@ -54,4 +54,9 @@ class Report extends Model
     {
         return $this->hasMany(ReportEvent::class);
     }
+
+    public function isClosed(): bool
+    {
+        return in_array($this->status, ['selesai', 'ditolak'], true);
+    }
 }

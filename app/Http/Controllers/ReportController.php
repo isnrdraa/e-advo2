@@ -5,20 +5,29 @@ namespace App\Http\Controllers;
 use App\Models\AdvocacyCommitteeMember;
 use App\Models\Notification;
 use App\Models\Report;
+use App\Models\ReportAttachment;
 use App\Models\ReportEvent;
 use App\Models\ReportMessage;
+use App\Models\ReportMessageAttachment;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class ReportController extends Controller
 {
+    /**
+     * @throws AuthorizationException
+     */
     public function index(Request $request): View
     {
+        $this->authorize('viewAny', Report::class);
+
         $user = $request->user();
 
         $reports = Report::query()
@@ -55,21 +64,27 @@ class ReportController extends Controller
 
     public function create(): View
     {
+        $this->authorize('create', Report::class);
+
         return view('reports.create');
     }
 
     public function store(Request $request): RedirectResponse
     {
+        $this->authorize('create', Report::class);
+
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'content_html' => ['required', 'string'],
             'content_json' => ['nullable', 'string'],
             'is_anonymous' => ['nullable', 'boolean'],
+            'attachments' => ['nullable', 'array', 'max:5'],
+            'attachments.*' => ['file', 'max:5120', 'mimes:jpg,jpeg,png,pdf,doc,docx'],
         ]);
 
         $user = $request->user();
 
-        $report = DB::transaction(function () use ($validated, $user) {
+        $report = DB::transaction(function () use ($validated, $user, $request) {
             $report = Report::query()->create([
                 'report_number' => $this->generateReportNumber(),
                 'title' => $validated['title'],
@@ -83,6 +98,8 @@ class ReportController extends Controller
             $this->recordEvent($report, 'report_created', $user->id, [
                 'status' => 'baru',
             ]);
+
+            $this->storeReportAttachments($report, $request->file('attachments', []), $user->id);
 
             $this->notifyUsers(
                 User::query()->get()->filter(fn (User $candidate) => $candidate->isChair()),
@@ -103,12 +120,14 @@ class ReportController extends Controller
 
     public function show(Request $request, Report $report): View
     {
-        abort_unless($request->user()->canViewReport($report), 403);
+        $this->authorize('view', $report);
 
         $report->load([
             'creator.roles',
             'currentPic.roles',
+            'attachments',
             'messages.sender.roles',
+            'messages.attachments',
             'events.actor',
         ]);
 
@@ -124,20 +143,24 @@ class ReportController extends Controller
 
     public function storeMessage(Request $request, Report $report): RedirectResponse
     {
-        abort_unless($request->user()->canReplyToReport($report), 403);
+        $this->authorize('reply', $report);
 
         $validated = $request->validate([
             'message_html' => ['required', 'string'],
             'message_json' => ['nullable', 'string'],
+            'attachments' => ['nullable', 'array', 'max:5'],
+            'attachments.*' => ['file', 'max:5120', 'mimes:jpg,jpeg,png,pdf,doc,docx'],
         ]);
 
         DB::transaction(function () use ($request, $report, $validated) {
-            ReportMessage::query()->create([
+            $message = ReportMessage::query()->create([
                 'report_id' => $report->id,
                 'sender_user_id' => $request->user()->id,
                 'message_html' => $validated['message_html'],
                 'message_json' => $validated['message_json'] ? json_decode($validated['message_json'], true) : null,
             ]);
+
+            $this->storeMessageAttachments($message, $request->file('attachments', []), $request->user()->id);
 
             $this->recordEvent($report, 'reply_added', $request->user()->id, []);
 
@@ -159,7 +182,7 @@ class ReportController extends Controller
 
     public function updateStatus(Request $request, Report $report): RedirectResponse
     {
-        abort_unless($request->user()->canUpdateReportStatus($report), 403);
+        $this->authorize('updateStatus', $report);
 
         $validated = $request->validate([
             'status' => ['required', Rule::in(['baru', 'diproses', 'selesai', 'ditolak'])],
@@ -224,7 +247,7 @@ class ReportController extends Controller
 
     public function updateAssignment(Request $request, Report $report): RedirectResponse
     {
-        abort_unless($request->user()->isChair(), 403);
+        $this->authorize('assign', $report);
 
         $validated = $request->validate([
             'current_pic_user_id' => ['required', 'integer', 'exists:users,id'],
@@ -344,6 +367,7 @@ class ReportController extends Controller
                 'actor' => $report->creator,
                 'label' => $this->displayActorName($viewer, $report, $report->creator),
                 'content_html' => $report->content_html,
+                'attachments' => $report->attachments,
             ],
         ];
 
@@ -364,6 +388,7 @@ class ReportController extends Controller
                 'actor' => $message->sender,
                 'label' => $this->displayActorName($viewer, $report, $message->sender),
                 'content_html' => $message->message_html,
+                'attachments' => $message->attachments,
             ];
         }
 
@@ -412,5 +437,43 @@ class ReportController extends Controller
             'diproses' => ['selesai', 'ditolak'],
             default => [],
         };
+    }
+
+    /**
+     * @param  array<int, UploadedFile>  $files
+     */
+    private function storeReportAttachments(Report $report, array $files, int $uploaderId): void
+    {
+        foreach ($files as $file) {
+            $path = $file->store("reports/{$report->id}", 'public');
+
+            ReportAttachment::query()->create([
+                'report_id' => $report->id,
+                'file_name' => $file->getClientOriginalName(),
+                'file_path' => $path,
+                'file_size' => $file->getSize(),
+                'mime_type' => $file->getMimeType() ?? 'application/octet-stream',
+                'uploaded_by_user_id' => $uploaderId,
+            ]);
+        }
+    }
+
+    /**
+     * @param  array<int, UploadedFile>  $files
+     */
+    private function storeMessageAttachments(ReportMessage $message, array $files, int $uploaderId): void
+    {
+        foreach ($files as $file) {
+            $path = $file->store("reports/{$message->report_id}/messages/{$message->id}", 'public');
+
+            ReportMessageAttachment::query()->create([
+                'report_message_id' => $message->id,
+                'file_name' => $file->getClientOriginalName(),
+                'file_path' => $path,
+                'file_size' => $file->getSize(),
+                'mime_type' => $file->getMimeType() ?? 'application/octet-stream',
+                'uploaded_by_user_id' => $uploaderId,
+            ]);
+        }
     }
 }

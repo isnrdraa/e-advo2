@@ -2,6 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\AdvocacyCommitteeMember;
+use App\Models\Notification;
+use App\Models\Report;
+use App\Policies\AdvocacyCommitteeMemberPolicy;
+use App\Policies\NotificationPolicy;
+use App\Policies\ReportPolicy;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Gate::policy(Report::class, ReportPolicy::class);
+        Gate::policy(AdvocacyCommitteeMember::class, AdvocacyCommitteeMemberPolicy::class);
+        Gate::policy(Notification::class, NotificationPolicy::class);
     }
 }

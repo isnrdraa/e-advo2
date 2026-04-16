@@ -15,7 +15,7 @@
         </div>
     </x-slot>
 
-    <div class="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_360px]">
+    <div x-data="{ statusModal: false, assignmentModal: false }" class="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_360px]">
         <section class="space-y-4">
             <div class="panel">
                 <div class="panel-header">
@@ -48,6 +48,19 @@
                                 <div class="prose-block mt-4">
                                     {!! $item['content_html'] !!}
                                 </div>
+                                @if (! empty($item['attachments']) && count($item['attachments']) > 0)
+                                    <div class="mt-4 border-t border-slate-100 pt-4">
+                                        <div class="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Lampiran</div>
+                                        <div class="space-y-2">
+                                            @foreach ($item['attachments'] as $attachment)
+                                                <a href="{{ $attachment->publicUrl() }}" target="_blank" class="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 hover:border-emerald-200 hover:bg-emerald-50">
+                                                    <span>{{ $attachment->file_name }}</span>
+                                                    <span class="text-xs text-slate-400">{{ number_format($attachment->file_size / 1024, 1) }} KB</span>
+                                                </a>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
                             </article>
                         @endif
                     @endforeach
@@ -55,7 +68,7 @@
             </div>
 
             @if (auth()->user()->canReplyToReport($report))
-                <form method="POST" action="{{ route('reports.messages.store', $report) }}" class="panel space-y-5">
+                <form method="POST" action="{{ route('reports.messages.store', $report) }}" enctype="multipart/form-data" class="panel space-y-5">
                     @csrf
                     <div class="panel-header">
                         <div>
@@ -73,6 +86,11 @@
                     ></div>
                     <input type="hidden" name="message_html" value="{{ old('message_html') }}">
                     <input type="hidden" name="message_json" value="{{ old('message_json') }}">
+                    <div>
+                        <label class="form-label" for="reply-attachments">Lampiran Balasan</label>
+                        <input id="reply-attachments" name="attachments[]" type="file" multiple class="form-input file:mr-4 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-700">
+                        <p class="mt-2 text-xs text-slate-400">Maksimal 5 file. Format: JPG, PNG, PDF, DOC, DOCX. Maksimal 5 MB per file.</p>
+                    </div>
                     <div class="flex justify-end">
                         <button type="submit" class="button button-primary">Kirim Balasan</button>
                     </div>
@@ -110,15 +128,56 @@
                         <dd class="text-right font-medium text-slate-700">{{ $report->is_anonymous ? 'Ya' : 'Tidak' }}</dd>
                     </div>
                 </dl>
+                @if ($report->attachments->isNotEmpty())
+                    <div class="mt-6 border-t border-slate-100 pt-4">
+                        <div class="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Lampiran Awal</div>
+                        <div class="space-y-2">
+                            @foreach ($report->attachments as $attachment)
+                                <a href="{{ $attachment->publicUrl() }}" target="_blank" class="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 hover:border-emerald-200 hover:bg-emerald-50">
+                                    <span>{{ $attachment->file_name }}</span>
+                                    <span class="text-xs text-slate-400">{{ number_format($attachment->file_size / 1024, 1) }} KB</span>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
             </section>
 
             @if (auth()->user()->isChair())
                 <section class="panel space-y-4">
                     <div class="panel-header">
                         <div>
-                            <h2 class="panel-title">Assign / Reassign PIC</h2>
-                            <p class="panel-subtitle">Hanya pengurus aktif yang muncul di daftar.</p>
+                            <h2 class="panel-title">Penugasan PIC</h2>
+                            <p class="panel-subtitle">Kelola assignment PIC melalui modal agar halaman detail tetap rapi.</p>
                         </div>
+                    </div>
+                    <button type="button" @click="assignmentModal = true" class="button button-primary w-full">{{ $report->current_pic_user_id ? 'Buka Reassign PIC' : 'Buka Assign PIC' }}</button>
+                </section>
+            @endif
+
+            @if (count($availableStatuses) > 0)
+                <section class="panel space-y-4">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title">Ubah Status</h2>
+                            <p class="panel-subtitle">Perubahan status dilakukan dari modal agar aksi tetap fokus.</p>
+                        </div>
+                    </div>
+                    <button type="button" @click="statusModal = true" class="button button-secondary w-full">Buka Modal Status</button>
+                </section>
+            @endif
+        </aside>
+
+        @if (auth()->user()->isChair())
+            <div x-cloak x-show="assignmentModal" x-transition.opacity class="modal-shell">
+                <div @click="assignmentModal = false" class="modal-backdrop"></div>
+                <div class="modal-card">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title">{{ $report->current_pic_user_id ? 'Reassign PIC' : 'Assign PIC' }}</h2>
+                            <p class="panel-subtitle">Hanya pengurus aktif yang tersedia di daftar ini.</p>
+                        </div>
+                        <button type="button" @click="assignmentModal = false" class="button button-secondary">Tutup</button>
                     </div>
                     <form method="POST" action="{{ route('reports.assignment.update', $report) }}" class="space-y-4">
                         @csrf
@@ -132,18 +191,25 @@
                                 @endforeach
                             </select>
                         </div>
-                        <button type="submit" class="button button-primary w-full">{{ $report->current_pic_user_id ? 'Reassign PIC' : 'Assign PIC' }}</button>
+                        <div class="flex justify-end gap-3">
+                            <button type="button" @click="assignmentModal = false" class="button button-secondary">Batal</button>
+                            <button type="submit" class="button button-primary">{{ $report->current_pic_user_id ? 'Simpan Reassign' : 'Simpan Assign' }}</button>
+                        </div>
                     </form>
-                </section>
-            @endif
+                </div>
+            </div>
+        @endif
 
-            @if (count($availableStatuses) > 0)
-                <section class="panel space-y-4">
+        @if (count($availableStatuses) > 0)
+            <div x-cloak x-show="statusModal" x-transition.opacity class="modal-shell">
+                <div @click="statusModal = false" class="modal-backdrop"></div>
+                <div class="modal-card">
                     <div class="panel-header">
                         <div>
-                            <h2 class="panel-title">Ubah Status</h2>
-                            <p class="panel-subtitle">PIC aktif dan ketua dapat mengubah status.</p>
+                            <h2 class="panel-title">Ubah Status Laporan</h2>
+                            <p class="panel-subtitle">Pilih status berikutnya. Alasan wajib diisi jika menolak laporan.</p>
                         </div>
+                        <button type="button" @click="statusModal = false" class="button button-secondary">Tutup</button>
                     </div>
                     <form method="POST" action="{{ route('reports.status.update', $report) }}" class="space-y-4">
                         @csrf
@@ -161,10 +227,13 @@
                             <label class="form-label">Alasan Penolakan</label>
                             <textarea name="rejection_reason" rows="4" class="form-input" placeholder="Wajib diisi jika status ditolak."></textarea>
                         </div>
-                        <button type="submit" class="button button-secondary w-full">Simpan Status</button>
+                        <div class="flex justify-end gap-3">
+                            <button type="button" @click="statusModal = false" class="button button-secondary">Batal</button>
+                            <button type="submit" class="button button-primary">Simpan Status</button>
+                        </div>
                     </form>
-                </section>
-            @endif
-        </aside>
+                </div>
+            </div>
+        @endif
     </div>
 </x-app-layout>

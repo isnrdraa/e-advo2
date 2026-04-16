@@ -15,7 +15,7 @@ class CommitteeMemberController extends Controller
 {
     public function index(Request $request): View
     {
-        abort_unless($request->user()->isChair(), 403);
+        $this->authorize('viewAny', AdvocacyCommitteeMember::class);
 
         $members = AdvocacyCommitteeMember::query()
             ->with('user.roles')
@@ -40,7 +40,7 @@ class CommitteeMemberController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        abort_unless($request->user()->isChair(), 403);
+        $this->authorize('create', AdvocacyCommitteeMember::class);
 
         $validated = $request->validate([
             'user_id' => ['required', 'exists:users,id'],
@@ -76,7 +76,7 @@ class CommitteeMemberController extends Controller
 
     public function update(Request $request, AdvocacyCommitteeMember $committeeMember): RedirectResponse
     {
-        abort_unless($request->user()->isChair(), 403);
+        $this->authorize('update', $committeeMember);
 
         $validated = $request->validate([
             'is_active' => ['required', 'boolean'],
