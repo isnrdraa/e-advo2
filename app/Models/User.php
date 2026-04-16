@@ -6,6 +6,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Collection;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -76,6 +77,56 @@ class User extends Authenticatable
 
     public function hasRole(string $code): bool
     {
-        return $this->roles->contains('code', $code);
+        return $this->roles()->where('code', $code)->exists();
+    }
+
+    public function isChair(): bool
+    {
+        return $this->hasRole('chair')
+            && $this->committeeMemberships()
+                ->where('member_type', 'chair')
+                ->where('is_active', true)
+                ->exists();
+    }
+
+    public function isActivePic(): bool
+    {
+        return $this->hasRole('pic')
+            && $this->committeeMemberships()
+                ->where('member_type', 'pic')
+                ->where('is_active', true)
+                ->exists();
+    }
+
+    public function canViewReport(Report $report): bool
+    {
+        if ($this->isChair()) {
+            return true;
+        }
+
+        if ($report->creator_user_id === $this->id) {
+            return true;
+        }
+
+        return $report->current_pic_user_id === $this->id;
+    }
+
+    public function canUpdateReportStatus(Report $report): bool
+    {
+        return $this->isChair() || $report->current_pic_user_id === $this->id;
+    }
+
+    public function canReplyToReport(Report $report): bool
+    {
+        if (in_array($report->status, ['selesai', 'ditolak'], true)) {
+            return false;
+        }
+
+        return $this->canViewReport($report);
+    }
+
+    public function availableRoleCodes(): Collection
+    {
+        return $this->roles()->pluck('code');
     }
 }
