@@ -92,6 +92,8 @@ window.addEventListener('DOMContentLoaded', () => {
 
         element.firstChild.replaceWith(buildToolbar(editor));
     });
+
+    bindFilePreviewInputs();
 });
 
 function buildToolbarPlaceholder() {
@@ -99,4 +101,71 @@ function buildToolbarPlaceholder() {
     toolbar.className = 'wysiwyg-toolbar';
 
     return toolbar;
+}
+
+function bindFilePreviewInputs() {
+    document.querySelectorAll('[data-file-preview-input]').forEach((input) => {
+        const key = input.dataset.filePreviewInput;
+        const list = document.querySelector(`[data-file-preview-list="${key}"]`);
+
+        if (!list) {
+            return;
+        }
+
+        const render = () => {
+            list.innerHTML = '';
+
+            if (input.files.length === 0) {
+                const emptyState = document.createElement('div');
+                emptyState.className = 'file-preview-empty';
+                emptyState.textContent = 'Belum ada file dipilih.';
+                list.appendChild(emptyState);
+
+                return;
+            }
+
+            Array.from(input.files).forEach((file, index) => {
+                const item = document.createElement('div');
+                item.className = 'file-preview-item';
+
+                const meta = document.createElement('div');
+                meta.className = 'min-w-0';
+
+                const name = document.createElement('div');
+                name.className = 'truncate text-sm font-medium text-slate-800';
+                name.textContent = file.name;
+
+                const size = document.createElement('div');
+                size.className = 'text-xs text-slate-400';
+                size.textContent = `${(file.size / 1024).toFixed(1)} KB`;
+
+                meta.appendChild(name);
+                meta.appendChild(size);
+
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'file-preview-remove';
+                remove.textContent = 'Hapus';
+                remove.addEventListener('click', () => {
+                    const transfer = new DataTransfer();
+
+                    Array.from(input.files).forEach((currentFile, currentIndex) => {
+                        if (currentIndex !== index) {
+                            transfer.items.add(currentFile);
+                        }
+                    });
+
+                    input.files = transfer.files;
+                    render();
+                });
+
+                item.appendChild(meta);
+                item.appendChild(remove);
+                list.appendChild(item);
+            });
+        };
+
+        input.addEventListener('change', render);
+        render();
+    });
 }

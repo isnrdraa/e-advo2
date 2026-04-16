@@ -40,8 +40,9 @@
 
             <div>
                 <label class="form-label" for="attachments">Lampiran</label>
-                <input id="attachments" name="attachments[]" type="file" multiple class="form-input file:mr-4 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-700">
+                <input id="attachments" name="attachments[]" type="file" multiple data-file-preview-input="create-report-attachments" class="form-input file:mr-4 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-700">
                 <p class="mt-2 text-xs text-slate-400">Maksimal 5 file. Format: JPG, PNG, PDF, DOC, DOCX. Maksimal 5 MB per file.</p>
+                <div data-file-preview-list="create-report-attachments" class="mt-3 space-y-2"></div>
             </div>
 
             <div class="flex items-center justify-end gap-3">

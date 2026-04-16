@@ -13,6 +13,11 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-slate-100 text-slate-900 antialiased">
+    @php
+        $headerUser = auth()->user();
+        $headerUnreadNotifications = $headerUser->notificationsFeed()->where('is_read', false)->count();
+        $headerRecentNotifications = $headerUser->notificationsFeed()->latest()->limit(5)->get();
+    @endphp
     <div class="min-h-screen lg:grid lg:grid-cols-[280px_minmax(0,1fr)]">
         @include('layouts.navigation')
 
@@ -27,9 +32,42 @@
                         @endisset
                     </div>
 
-                    <div class="text-right text-sm text-slate-500">
-                        <div>{{ auth()->user()->name }}</div>
-                        <div>{{ auth()->user()->nim }}</div>
+                    <div class="flex items-center gap-3">
+                        <div x-data="{ open: false }" class="relative">
+                            <button type="button" @click="open = ! open" class="notification-bell">
+                                <span class="text-lg leading-none">🔔</span>
+                                @if ($headerUnreadNotifications > 0)
+                                    <span class="notification-count">{{ $headerUnreadNotifications }}</span>
+                                @endif
+                            </button>
+
+                            <div x-cloak x-show="open" @click.outside="open = false" x-transition class="notification-dropdown">
+                                <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+                                    <div>
+                                        <div class="text-sm font-semibold text-slate-900">Notifikasi</div>
+                                        <div class="text-xs text-slate-400">5 notifikasi terbaru</div>
+                                    </div>
+                                    <a href="{{ route('notifications.index') }}" class="text-xs font-semibold text-emerald-700">Lihat semua</a>
+                                </div>
+
+                                <div class="max-h-96 overflow-y-auto">
+                                    @forelse ($headerRecentNotifications as $notification)
+                                        <a href="{{ isset($notification->data_json['report_id']) ? route('reports.show', $notification->data_json['report_id']) : route('notifications.index') }}" class="block border-b border-slate-100 px-4 py-3 transition hover:bg-slate-50">
+                                            <div class="text-sm font-medium text-slate-800">{{ $notification->title }}</div>
+                                            <div class="mt-1 text-xs text-slate-500">{{ $notification->body }}</div>
+                                            <div class="mt-2 text-[11px] text-slate-400">{{ $notification->created_at->diffForHumans() }}</div>
+                                        </a>
+                                    @empty
+                                        <div class="px-4 py-6 text-center text-sm text-slate-500">Belum ada notifikasi.</div>
+                                    @endforelse
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-right text-sm text-slate-500">
+                            <div>{{ $headerUser->name }}</div>
+                            <div>{{ $headerUser->nim }}</div>
+                        </div>
                     </div>
                 </div>
             </header>

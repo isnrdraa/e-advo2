@@ -148,6 +148,30 @@
     .modal-card {
         @apply relative z-10 w-full max-w-2xl rounded-[28px] border border-slate-200 bg-white p-6 shadow-2xl;
     }
+
+    .file-preview-empty {
+        @apply rounded-2xl border border-dashed border-slate-300 px-4 py-4 text-sm text-slate-500;
+    }
+
+    .file-preview-item {
+        @apply flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3;
+    }
+
+    .file-preview-remove {
+        @apply rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50;
+    }
+
+    .notification-bell {
+        @apply relative inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50;
+    }
+
+    .notification-count {
+        @apply absolute -right-1 -top-1 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1.5 text-[11px] font-semibold text-white;
+    }
+
+    .notification-dropdown {
+        @apply absolute right-0 top-14 z-50 w-[360px] overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-2xl;
+    }
 }
 
 [x-cloak] {
