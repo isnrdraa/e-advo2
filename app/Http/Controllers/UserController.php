@@ -53,7 +53,7 @@ class UserController extends Controller
 
         if ($validated['email'] !== "{$validated['nim']}@student.uksw.edu") {
             return back()
-                ->withErrors(['email' => 'Email harus sama dengan NIM@student.uksw.edu.'])
+                ->withErrors(['email' => 'Email harus sesuai dengan NIM yang diinput.'])
                 ->withInput();
         }
 
@@ -89,7 +89,7 @@ class UserController extends Controller
 
         if ($validated['email'] !== "{$validated['nim']}@student.uksw.edu") {
             return back()
-                ->withErrors(['email' => 'Email harus sama dengan NIM@student.uksw.edu.'])
+                ->withErrors(['email' => 'Email harus sesuai dengan NIM yang diinput.'])
                 ->withInput();
         }
 
@@ -198,7 +198,7 @@ class UserController extends Controller
             'name.required' => 'Nama mahasiswa wajib diisi.',
             'email.required' => 'Email student wajib diisi.',
             'email.email' => 'Format email tidak valid.',
-            'email.regex' => 'Email harus berbentuk angka@student.uksw.edu dengan minimal 6 digit sebelum @.',
+            'email.regex' => 'Email harus menggunakan format NIM@student.uksw.edu.',
             'email.unique' => 'Email ini sudah terdaftar.',
             'password.required' => 'Password wajib diisi.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
