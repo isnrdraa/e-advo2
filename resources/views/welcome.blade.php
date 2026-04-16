@@ -146,45 +146,15 @@
         <div class="mx-auto max-w-6xl px-6 py-16 lg:py-20">
             <div class="mb-8 rounded-2xl border border-slate-200 bg-slate-50 px-6 py-5">
                 <h3 class="text-sm font-bold uppercase tracking-[0.18em] text-slate-500">Akun Demo</h3>
-                <p class="mt-2 text-sm text-slate-500">Masuk memakai `NIM` sebagai ID akun. Email dipakai untuk identitas dan reset password.</p>
-                <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <div class="rounded-2xl border border-slate-200 bg-white p-4">
-                        <div class="text-xs font-semibold text-slate-500">Superadmin</div>
-                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">NIM / ID Akun</div>
-                        <div class="font-mono text-sm text-slate-800">100000001</div>
-                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">Email</div>
-                        <div class="text-xs text-slate-600">superadmin@student.uksw.edu</div>
-                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">Password</div>
-                        <div class="text-xs text-slate-600">password</div>
-                    </div>
-                    <div class="rounded-2xl border border-slate-200 bg-white p-4">
-                        <div class="text-xs font-semibold text-slate-500">Ketua</div>
-                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">NIM / ID Akun</div>
-                        <div class="font-mono text-sm text-slate-800">100000002</div>
-                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">Email</div>
-                        <div class="text-xs text-slate-600">ketua.advokasi@student.uksw.edu</div>
-                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">Password</div>
-                        <div class="text-xs text-slate-600">password</div>
-                    </div>
-                    <div class="rounded-2xl border border-slate-200 bg-white p-4">
-                        <div class="text-xs font-semibold text-slate-500">PIC</div>
-                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">NIM / ID Akun</div>
-                        <div class="font-mono text-sm text-slate-800">100000003 / 100000004</div>
-                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">Email</div>
-                        <div class="text-xs text-slate-600">pic1.advokasi@student.uksw.edu</div>
-                        <div class="text-xs text-slate-600">pic2.advokasi@student.uksw.edu</div>
-                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">Password</div>
-                        <div class="text-xs text-slate-600">password</div>
-                    </div>
-                    <div class="rounded-2xl border border-slate-200 bg-white p-4">
-                        <div class="text-xs font-semibold text-slate-500">Mahasiswa</div>
-                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">NIM / ID Akun</div>
-                        <div class="font-mono text-sm text-slate-800">672022708</div>
-                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">Email</div>
-                        <div class="text-xs text-slate-600">672022708@student.uksw.edu</div>
-                        <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">Password</div>
-                        <div class="text-xs text-slate-600">password</div>
-                    </div>
+                <p class="mt-2 text-sm text-slate-500">Seeder bawaan hanya menyediakan satu akun `superadmin`. Akun mahasiswa lain dibuat lewat registrasi atau CRUD user.</p>
+                <div class="mt-4 max-w-sm rounded-2xl border border-slate-200 bg-white p-4">
+                    <div class="text-xs font-semibold text-slate-500">Superadmin</div>
+                    <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">NIM / ID Akun</div>
+                    <div class="font-mono text-sm text-slate-800">100000001</div>
+                    <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">Email</div>
+                    <div class="text-xs text-slate-600">superadmin@student.uksw.edu</div>
+                    <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">Password</div>
+                    <div class="text-xs text-slate-600">password</div>
                 </div>
             </div>
             <div class="rounded-2xl bg-blue-600 px-8 py-12 text-center shadow-xl shadow-blue-200/50 sm:px-12 lg:py-16">

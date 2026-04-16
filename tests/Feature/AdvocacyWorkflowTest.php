@@ -4,15 +4,71 @@ use App\Models\AdvocacyCommitteeMember;
 use App\Models\Report;
 use App\Models\Role;
 use App\Models\User;
-use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
+function seedCoreRoles(): void
+{
+    foreach ([
+        ['code' => 'superadmin', 'name' => 'Super Admin'],
+        ['code' => 'student', 'name' => 'Mahasiswa'],
+        ['code' => 'pic', 'name' => 'PIC Advokasi'],
+        ['code' => 'chair', 'name' => 'Ketua Komisi Advokasi'],
+    ] as $role) {
+        Role::query()->firstOrCreate(['code' => $role['code']], $role);
+    }
+}
+
+function makeUser(string $nim, string $name, string $email, array $roles = []): User
+{
+    $user = User::query()->create([
+        'nim' => $nim,
+        'name' => $name,
+        'email' => $email,
+        'password' => bcrypt('password'),
+        'email_verified_at' => now(),
+        'is_active' => true,
+    ]);
+
+    if ($roles !== []) {
+        $roleIds = Role::query()->whereIn('code', $roles)->pluck('id')->all();
+        $user->roles()->syncWithoutDetaching($roleIds);
+    }
+
+    return $user;
+}
+
+function appointCommitteeMember(User $actor, User $user, string $memberType): AdvocacyCommitteeMember
+{
+    return AdvocacyCommitteeMember::query()->create([
+        'user_id' => $user->id,
+        'member_type' => $memberType,
+        'is_active' => true,
+        'appointed_at' => now(),
+        'created_by' => $actor->id,
+        'updated_by' => $actor->id,
+    ]);
+}
+
+function makeReport(User $creator, ?User $pic = null, string $status = 'baru'): Report
+{
+    return Report::query()->create([
+        'report_number' => 'ADV-TEST-0001',
+        'title' => 'Aduan pengujian',
+        'content_html' => '<p>Isi laporan pengujian.</p>',
+        'content_json' => ['type' => 'doc', 'content' => []],
+        'creator_user_id' => $creator->id,
+        'is_anonymous' => false,
+        'status' => $status,
+        'current_pic_user_id' => $pic?->id,
+    ]);
+}
+
 it('rejects registration for non student uksw email domains', function () {
-    Role::query()->create(['code' => 'student', 'name' => 'Mahasiswa']);
+    seedCoreRoles();
 
     $response = $this->post('/register', [
         'nim' => '672022799',
@@ -27,7 +83,7 @@ it('rejects registration for non student uksw email domains', function () {
 });
 
 it('allows registration with nim as account id and a student uksw email', function () {
-    Role::query()->create(['code' => 'student', 'name' => 'Mahasiswa']);
+    seedCoreRoles();
 
     $response = $this->post('/register', [
         'nim' => '672022799',
@@ -47,7 +103,7 @@ it('allows registration with nim as account id and a student uksw email', functi
 });
 
 it('rejects registration when the student email is already registered even with a new nim', function () {
-    Role::query()->create(['code' => 'student', 'name' => 'Mahasiswa']);
+    seedCoreRoles();
 
     User::query()->create([
         'nim' => '672022700',
@@ -69,7 +125,7 @@ it('rejects registration when the student email is already registered even with 
 });
 
 it('rejects registration when the nim is already registered even with a new student email', function () {
-    Role::query()->create(['code' => 'student', 'name' => 'Mahasiswa']);
+    seedCoreRoles();
 
     User::query()->create([
         'nim' => '672022702',
@@ -91,7 +147,8 @@ it('rejects registration when the nim is already registered even with a new stud
 });
 
 it('allows login using nim as the account id', function () {
-    $this->seed(DatabaseSeeder::class);
+    seedCoreRoles();
+    makeUser('672022708', 'Mahasiswa Login', '672022708@student.uksw.edu', ['student']);
 
     $response = $this->post('/login', [
         'nim' => '672022708',
@@ -103,11 +160,16 @@ it('allows login using nim as the account id', function () {
 });
 
 it('allows a chair to reassign a report to another active pic', function () {
-    $this->seed(DatabaseSeeder::class);
-
-    $chair = User::query()->where('nim', '100000002')->firstOrFail();
-    $picTwo = User::query()->where('nim', '100000004')->firstOrFail();
-    $report = Report::query()->where('report_number', 'ADV-2026-0001')->firstOrFail();
+    seedCoreRoles();
+    $superadmin = makeUser('100000001', 'Super Admin', 'superadmin@student.uksw.edu', ['superadmin', 'student']);
+    $chair = makeUser('100000002', 'Ketua Advokasi', 'ketua.advokasi@student.uksw.edu', ['student', 'chair']);
+    $picOne = makeUser('100000003', 'PIC Satu', 'pic1.advokasi@student.uksw.edu', ['student', 'pic']);
+    $picTwo = makeUser('100000004', 'PIC Dua', 'pic2.advokasi@student.uksw.edu', ['student', 'pic']);
+    $student = makeUser('672022708', 'Mahasiswa Pelapor', '672022708@student.uksw.edu', ['student']);
+    appointCommitteeMember($superadmin, $chair, 'chair');
+    appointCommitteeMember($superadmin, $picOne, 'pic');
+    appointCommitteeMember($superadmin, $picTwo, 'pic');
+    $report = makeReport($student, $picOne, 'diproses');
 
     $response = $this->actingAs($chair)->patch(route('reports.assignment.update', $report), [
         'current_pic_user_id' => $picTwo->id,
@@ -118,14 +180,14 @@ it('allows a chair to reassign a report to another active pic', function () {
 });
 
 it('blocks deactivating a pic who still has active reports', function () {
-    $this->seed(DatabaseSeeder::class);
-
-    $chair = User::query()->where('nim', '100000002')->firstOrFail();
-    $picOne = User::query()->where('nim', '100000003')->firstOrFail();
-    $committeeMember = AdvocacyCommitteeMember::query()
-        ->where('user_id', $picOne->id)
-        ->where('member_type', 'pic')
-        ->firstOrFail();
+    seedCoreRoles();
+    $superadmin = makeUser('100000001', 'Super Admin', 'superadmin@student.uksw.edu', ['superadmin', 'student']);
+    $chair = makeUser('100000002', 'Ketua Advokasi', 'ketua.advokasi@student.uksw.edu', ['student', 'chair']);
+    $picOne = makeUser('100000003', 'PIC Satu', 'pic1.advokasi@student.uksw.edu', ['student', 'pic']);
+    $student = makeUser('672022708', 'Mahasiswa Pelapor', '672022708@student.uksw.edu', ['student']);
+    appointCommitteeMember($superadmin, $chair, 'chair');
+    $committeeMember = appointCommitteeMember($superadmin, $picOne, 'pic');
+    makeReport($student, $picOne, 'diproses');
 
     $response = $this->actingAs($chair)->patch(route('committee-members.update', $committeeMember), [
         'is_active' => 0,
@@ -136,17 +198,12 @@ it('blocks deactivating a pic who still has active reports', function () {
 });
 
 it('lets the assigned pic move a report from baru to diproses and then selesai', function () {
-    $this->seed(DatabaseSeeder::class);
-
-    $picOne = User::query()->where('nim', '100000003')->firstOrFail();
-    $report = Report::query()->where('report_number', 'ADV-2026-0001')->firstOrFail();
-
-    $report->update([
-        'status' => 'baru',
-        'current_pic_user_id' => $picOne->id,
-        'closed_at' => null,
-        'rejection_reason' => null,
-    ]);
+    seedCoreRoles();
+    $superadmin = makeUser('100000001', 'Super Admin', 'superadmin@student.uksw.edu', ['superadmin', 'student']);
+    $picOne = makeUser('100000003', 'PIC Satu', 'pic1.advokasi@student.uksw.edu', ['student', 'pic']);
+    $student = makeUser('672022708', 'Mahasiswa Pelapor', '672022708@student.uksw.edu', ['student']);
+    appointCommitteeMember($superadmin, $picOne, 'pic');
+    $report = makeReport($student, $picOne, 'baru');
 
     $this->actingAs($picOne)->patch(route('reports.status.update', $report), [
         'status' => 'diproses',
@@ -165,9 +222,8 @@ it('lets the assigned pic move a report from baru to diproses and then selesai',
 
 it('lets the uploader delete a saved report attachment while the report is still open', function () {
     Storage::fake('public');
-    $this->seed(DatabaseSeeder::class);
-
-    $student = User::query()->where('nim', '672022708')->firstOrFail();
+    seedCoreRoles();
+    $student = makeUser('672022708', 'Mahasiswa Pelapor', '672022708@student.uksw.edu', ['student']);
 
     $this->actingAs($student)->post(route('reports.store'), [
         'title' => 'Laporan dengan lampiran',
@@ -192,10 +248,11 @@ it('lets the uploader delete a saved report attachment while the report is still
 });
 
 it('allows a superadmin to promote and demote the active chair', function () {
-    $this->seed(DatabaseSeeder::class);
-
-    $superadmin = User::query()->where('nim', '100000001')->firstOrFail();
-    $candidate = User::query()->where('nim', '100000004')->firstOrFail();
+    seedCoreRoles();
+    $superadmin = makeUser('100000001', 'Super Admin', 'superadmin@student.uksw.edu', ['superadmin', 'student']);
+    $chair = makeUser('100000002', 'Ketua Advokasi', 'ketua.advokasi@student.uksw.edu', ['student', 'chair']);
+    $candidate = makeUser('100000004', 'PIC Dua', 'pic2.advokasi@student.uksw.edu', ['student', 'pic']);
+    appointCommitteeMember($superadmin, $chair, 'chair');
 
     $this->actingAs($superadmin)
         ->post(route('users.promote-chair', $candidate))
@@ -217,10 +274,11 @@ it('allows a superadmin to promote and demote the active chair', function () {
 });
 
 it('prevents a chair from promoting another chair through user management', function () {
-    $this->seed(DatabaseSeeder::class);
-
-    $chair = User::query()->where('nim', '100000002')->firstOrFail();
-    $candidate = User::query()->where('nim', '100000004')->firstOrFail();
+    seedCoreRoles();
+    $superadmin = makeUser('100000001', 'Super Admin', 'superadmin@student.uksw.edu', ['superadmin', 'student']);
+    $chair = makeUser('100000002', 'Ketua Advokasi', 'ketua.advokasi@student.uksw.edu', ['student', 'chair']);
+    $candidate = makeUser('100000004', 'PIC Dua', 'pic2.advokasi@student.uksw.edu', ['student', 'pic']);
+    appointCommitteeMember($superadmin, $chair, 'chair');
 
     $this->actingAs($chair)
         ->post(route('users.promote-chair', $candidate))
@@ -228,10 +286,9 @@ it('prevents a chair from promoting another chair through user management', func
 });
 
 it('prevents assigning a chair from committee member crud', function () {
-    $this->seed(DatabaseSeeder::class);
-
-    $superadmin = User::query()->where('nim', '100000001')->firstOrFail();
-    $student = User::query()->where('nim', '672022708')->firstOrFail();
+    seedCoreRoles();
+    $superadmin = makeUser('100000001', 'Super Admin', 'superadmin@student.uksw.edu', ['superadmin', 'student']);
+    $student = makeUser('672022708', 'Mahasiswa Pelapor', '672022708@student.uksw.edu', ['student']);
 
     $this->actingAs($superadmin)
         ->post(route('committee-members.store'), [
