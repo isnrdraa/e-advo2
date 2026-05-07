@@ -7,6 +7,7 @@ use App\Models\Report;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -20,7 +21,8 @@ class CommitteeMemberController extends Controller
         $members = AdvocacyCommitteeMember::query()
             ->with('user.roles')
             ->when($request->filled('type'), fn ($query) => $query->where('member_type', $request->string('type')))
-            ->latest()
+            ->orderByRaw("CASE WHEN member_type = 'chair' THEN 0 ELSE 1 END")
+            ->orderByDesc('created_at')
             ->paginate(12)
             ->withQueryString();
 
@@ -33,9 +35,36 @@ class CommitteeMemberController extends Controller
 
         return view('committee-members.index', [
             'members' => $members,
-            'users' => User::query()->orderBy('name')->get(),
             'activeCounts' => $activeCounts,
         ]);
+    }
+
+    public function searchUser(Request $request): JsonResponse
+    {
+        $this->authorize('create', AdvocacyCommitteeMember::class);
+
+        $request->validate(['q' => ['required', 'string', 'min:2']]);
+
+        $superadminRoleId = Role::query()->where('code', 'superadmin')->value('id');
+
+        $existingUserIds = AdvocacyCommitteeMember::query()->pluck('user_id');
+
+        $users = User::query()
+            ->where('is_active', true)
+            ->whereNotIn('id', $existingUserIds)
+            ->when($superadminRoleId, function ($query) use ($superadminRoleId) {
+                $query->whereDoesntHave('roles', fn ($q) => $q->where('roles.id', $superadminRoleId));
+            })
+            ->where(function ($query) use ($request) {
+                $q = $request->string('q')->trim();
+                $query->where('nim', 'like', "%{$q}%")
+                    ->orWhere('name', 'like', "%{$q}%")
+                    ->orWhere('email', 'like', "%{$q}%");
+            })
+            ->limit(10)
+            ->get(['id', 'nim', 'name', 'email']);
+
+        return response()->json($users);
     }
 
     public function store(Request $request): RedirectResponse
@@ -46,6 +75,12 @@ class CommitteeMemberController extends Controller
             'user_id' => ['required', 'exists:users,id'],
             'member_type' => ['required', Rule::in(['pic'])],
         ]);
+
+        $targetUser = User::findOrFail($validated['user_id']);
+
+        if ($targetUser->isSuperadmin()) {
+            return back()->withErrors(['user_id' => 'Superadmin tidak dapat ditambahkan sebagai pengurus.']);
+        }
 
         $member = AdvocacyCommitteeMember::query()->updateOrCreate(
             [
@@ -81,6 +116,12 @@ class CommitteeMemberController extends Controller
         $validated = $request->validate([
             'is_active' => ['required', 'boolean'],
         ]);
+
+        if (! $validated['is_active'] && $committeeMember->member_type === 'chair' && $committeeMember->user_id === $request->user()->id) {
+            return back()->withErrors([
+                'committee' => 'Anda tidak dapat menonaktifkan diri sendiri sebagai ketua.',
+            ]);
+        }
 
         if (! $validated['is_active']
             && $committeeMember->member_type === 'pic'

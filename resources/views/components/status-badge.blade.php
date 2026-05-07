@@ -1,6 +1,6 @@
 @php
     $classes = match ($status) {
-        'baru' => 'bg-slate-100 text-slate-700 ring-slate-200',
+        'baru' => 'bg-blue-100 text-blue-700 ring-blue-200',
         'diproses' => 'bg-amber-100 text-amber-700 ring-amber-200',
         'selesai' => 'bg-emerald-100 text-emerald-700 ring-emerald-200',
         'ditolak' => 'bg-rose-100 text-rose-700 ring-rose-200',

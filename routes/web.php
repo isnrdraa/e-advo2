@@ -52,6 +52,9 @@ Route::middleware('auth')->group(function () {
     Route::get('committee-members', [CommitteeMemberController::class, 'index'])
         ->middleware('can:viewAny,App\\Models\\AdvocacyCommitteeMember')
         ->name('committee-members.index');
+    Route::get('committee-members/search-user', [CommitteeMemberController::class, 'searchUser'])
+        ->middleware('can:create,App\\Models\\AdvocacyCommitteeMember')
+        ->name('committee-members.search-user');
     Route::post('committee-members', [CommitteeMemberController::class, 'store'])
         ->middleware('can:create,App\\Models\\AdvocacyCommitteeMember')
         ->name('committee-members.store');

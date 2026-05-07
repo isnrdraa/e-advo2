@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>e-Advokasi — BPMF Teknologi Informasi</title>
+    <title>e-Advokasi — BPMF FTI</title>
     <meta name="description" content="Platform pelaporan advokasi mahasiswa Fakultas Teknologi Informasi. Sampaikan keluhan atau masalahmu secara aman dan terdokumentasi.">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=outfit:300,400,500,600,700,800&display=swap" rel="stylesheet" />
@@ -36,7 +36,7 @@
             <div class="mx-auto max-w-3xl text-center">
                 <div class="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-1.5 text-sm font-medium text-blue-700">
                     <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>
-                    BPMF Teknologi Informasi — Divisi Advokasi
+                    BPMF FTI — Divisi Advokasi
                 </div>
 
                 <h1 class="mt-6 text-4xl font-bold leading-tight text-slate-900 sm:text-5xl lg:text-[3.5rem]">
@@ -144,19 +144,6 @@
     {{-- CTA --}}
     <section class="border-t border-slate-100">
         <div class="mx-auto max-w-6xl px-6 py-16 lg:py-20">
-            <div class="mb-8 rounded-2xl border border-slate-200 bg-slate-50 px-6 py-5">
-                <h3 class="text-sm font-bold uppercase tracking-[0.18em] text-slate-500">Akun Demo</h3>
-                <p class="mt-2 text-sm text-slate-500">Seeder bawaan hanya menyediakan satu akun `superadmin`. Akun mahasiswa lain dibuat lewat registrasi atau CRUD user.</p>
-                <div class="mt-4 max-w-sm rounded-2xl border border-slate-200 bg-white p-4">
-                    <div class="text-xs font-semibold text-slate-500">Superadmin</div>
-                    <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">NIM / ID Akun</div>
-                    <div class="font-mono text-sm text-slate-800">100000001</div>
-                    <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">Email</div>
-                    <div class="text-xs text-slate-600">superadmin@student.uksw.edu</div>
-                    <div class="mt-2 text-[11px] uppercase tracking-wide text-slate-400">Password</div>
-                    <div class="text-xs text-slate-600">password</div>
-                </div>
-            </div>
             <div class="rounded-2xl bg-blue-600 px-8 py-12 text-center shadow-xl shadow-blue-200/50 sm:px-12 lg:py-16">
                 <h2 class="text-2xl font-bold text-white sm:text-3xl">Jangan ragu untuk bersuara</h2>
                 <p class="mx-auto mt-3 max-w-xl text-base text-blue-100">Setiap laporan yang kamu buat membantu menciptakan lingkungan akademik yang lebih baik untuk semua mahasiswa.</p>
@@ -184,8 +171,8 @@
                     </div>
                 </div>
                 <div class="text-center sm:text-right">
-                    <div class="text-sm font-semibold text-slate-700">BPMF Teknologi Informasi</div>
-                    <div class="mt-0.5 text-xs text-slate-400">&copy; {{ date('Y') }} Badan Perwakilan Mahasiswa Fakultas &middot; Seluruh data laporan bersifat rahasia</div>
+                    <div class="text-sm font-semibold text-slate-700">BPMF FTI</div>
+                    <div class="mt-0.5 text-xs text-slate-400">&copy; {{ date('Y') }} Badan Perwakilan Mahasiswa Fakultas Teknologi Informasia</div>
                 </div>
             </div>
         </div>
